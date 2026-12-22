@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Minik Dâhi · BİLSEM 1. Sınıf Hazırlık</title>
+<style>
+  :root{
+    --sky1:#eaf4ff; --sky2:#dbeeff; --card:#ffffff; --ink:#303258; --ink2:#6b6f93;
+    --coral:#ff7d7d; --yellow:#ffc93c; --mint:#45d6a4; --purple:#9b8cff; --blue:#4aa8ff; --teal:#2fc7c7;
+    --good:#45d6a4; --bad:#ff9a9a; --shadow:0 10px 24px rgba(60,70,130,.14);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; height:100%;}
+  body{
+    font-family:"Fredoka","Baloo 2","Comic Sans MS","Segoe UI Rounded",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:radial-gradient(1200px 600px at 50% -10%, #ffffff 0%, var(--sky1) 45%, var(--sky2) 100%);
+    background-attachment:fixed; overflow-x:hidden; -webkit-user-select:none; user-select:none;
+  }
+  .wrap{max-width:720px; margin:0 auto; min-height:100%; display:flex; flex-direction:column;}
+  .top{position:sticky; top:0; z-index:30; display:flex; align-items:center; gap:10px;
+    padding:12px 16px; background:linear-gradient(#ffffffee,#ffffffcc); backdrop-filter:blur(8px); border-bottom:2px solid #eef2fb;}
+  .brand{display:flex; align-items:center; gap:8px; font-weight:700; font-size:18px;}
+  .brand .logo{width:34px; height:34px; display:grid; place-items:center; font-size:22px;
+    background:linear-gradient(135deg,var(--yellow),var(--coral)); border-radius:12px; box-shadow:var(--shadow);}
+  .spacer{flex:1;}
+  .pill{display:flex; align-items:center; gap:6px; background:#fff7df; color:#b8860b; font-weight:700; padding:7px 12px; border-radius:999px; box-shadow:var(--shadow); font-size:16px;}
+  .iconbtn{width:42px; height:42px; border:none; border-radius:12px; background:#eef4ff; color:var(--ink); font-size:20px; cursor:pointer; box-shadow:var(--shadow);}
+  .iconbtn:active{transform:scale(.92);}
+  .screen{display:none; padding:14px 16px 40px; animation:fade .35s ease;}
+  .screen.active{display:block;}
+  @keyframes fade{from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:none;}}
+  .hero{display:flex; align-items:center; gap:14px; background:var(--card); border-radius:22px; padding:16px; box-shadow:var(--shadow); margin-bottom:8px;}
+  .hero h1{margin:0 0 4px; font-size:20px;}
+  .hero p{margin:0; color:var(--ink2); font-size:14px; line-height:1.3;}
+  .maptitle{margin:18px 6px 6px; font-size:15px; color:var(--ink2); font-weight:700;}
+  .path{position:relative; padding:6px 0;}
+  .stop{display:flex; align-items:center; gap:14px; margin:14px 0; cursor:pointer;}
+  .stop:nth-child(even){flex-direction:row-reverse; text-align:right;}
+  .stop .bubble{flex:none; width:88px; height:88px; border-radius:26px; display:grid; place-items:center; font-size:40px; color:#fff; box-shadow:var(--shadow); position:relative; transition:transform .15s;}
+  .stop:active .bubble{transform:scale(.94);}
+  .stop .meta{flex:1;}
+  .stop .meta .mt{font-weight:700; font-size:17px;}
+  .stop .meta .ms{font-size:13px; color:var(--ink2);}
+  .stars{font-size:16px; letter-spacing:1px; margin-top:3px;}
+  .stars .on{} .stars .off{filter:grayscale(1); opacity:.35;}
+  .badge-done{position:absolute; top:-8px; right:-8px; background:var(--good); color:#fff; width:30px; height:30px; border-radius:50%; display:grid; place-items:center; font-size:16px; box-shadow:var(--shadow);}
+  .lhead{display:flex; align-items:center; gap:10px; margin-bottom:6px;}
+  .back{border:none; background:#eef4ff; border-radius:12px; width:42px; height:42px; font-size:20px; cursor:pointer; box-shadow:var(--shadow);}
+  .progress{flex:1; height:16px; background:#e9eef9; border-radius:999px; overflow:hidden;}
+  .progress > i{display:block; height:100%; width:0%; border-radius:999px; background:linear-gradient(90deg,var(--mint),var(--blue)); transition:width .4s;}
+  .qnum{text-align:center; color:var(--ink2); font-weight:700; font-size:14px; margin:2px 0 8px;}
+  .qcard{background:var(--card); border-radius:26px; box-shadow:var(--shadow); padding:16px 16px 20px; text-align:center;}
+  .qtop{display:flex; align-items:center; justify-content:center; gap:8px; margin-bottom:4px; color:var(--ink2); font-weight:700;}
+  .qinstr{font-size:20px; font-weight:700; margin:2px 6px 8px; line-height:1.25;}
+  .listen{border:none; background:#fff3d6; color:#b8860b; font-weight:700; border-radius:999px; padding:7px 14px; font-size:15px; cursor:pointer; box-shadow:var(--shadow); display:inline-flex; gap:6px; align-items:center;}
+  .listen:active{transform:scale(.94);}
+  .prompt{font-size:44px; line-height:1.3; margin:8px 0 12px; min-height:52px; display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:6px;}
+  .prompt .q{opacity:.5;}
+  .prompt .op{font-size:34px; color:var(--ink2);}
+  .seqbox{display:inline-flex; align-items:center; gap:10px; background:#f3f7ff; border-radius:18px; padding:10px 16px; flex-wrap:wrap; justify-content:center;}
+  .opts{display:grid; grid-template-columns:repeat(auto-fit,minmax(104px,1fr)); gap:12px; margin-top:4px;}
+  .opt{border:3px solid #eef2fb; background:#fff; border-radius:22px; padding:14px 8px; font-size:42px; cursor:pointer; box-shadow:var(--shadow); transition:transform .12s, border-color .15s, background .15s; min-height:84px; display:flex; align-items:center; justify-content:center; text-align:center;}
+  .opt.txt{font-size:22px; font-weight:700; color:var(--ink);}
+  .opt:active{transform:scale(.95);}
+  .opt.correct{border-color:var(--good); background:#e9fbf3; animation:pop .4s;}
+  .opt.wrong{border-color:var(--bad); background:#fff0f0; animation:shake .4s;}
+  .opt.dim{opacity:.4;}
+  @keyframes pop{0%{transform:scale(1);}50%{transform:scale(1.12);}100%{transform:scale(1);}}
+  @keyframes shake{0%,100%{transform:translateX(0);}20%{transform:translateX(-8px);}40%{transform:translateX(8px);}60%{transform:translateX(-6px);}80%{transform:translateX(6px);}}
+  .feed{min-height:26px; margin-top:12px; font-weight:700; font-size:18px;}
+  .feed.ok{color:var(--good);} .feed.no{color:#e67e7e;}
+  .why{display:none; margin:10px auto 2px; max-width:92%; background:#fff8e6; border:2px solid #ffe3a3; border-radius:16px; padding:12px 14px; color:#8a6d1f; font-size:15px; line-height:1.4;}
+  .why b{color:#b8860b;}
+  .contBtn{display:none; border:none; background:linear-gradient(135deg,var(--mint),var(--blue)); color:#fff; font-weight:700; font-size:18px; padding:13px 28px; border-radius:999px; cursor:pointer; box-shadow:var(--shadow); margin-top:14px;}
+  .contBtn:active{transform:scale(.95);}
+  #mola .molacard, #done .molacard{background:linear-gradient(160deg,#fff,#f3f9ff); border-radius:28px; box-shadow:var(--shadow); padding:22px 18px 26px; text-align:center;}
+  #mola h2,#done h2{margin:6px 0 2px; font-size:24px;}
+  #mola p,#done p{margin:4px 0 16px; color:var(--ink2); font-size:15px;}
+  .molabtn{border:none; background:linear-gradient(135deg,var(--mint),var(--blue)); color:#fff; font-weight:700; font-size:19px; padding:15px 26px; border-radius:999px; cursor:pointer; box-shadow:var(--shadow);}
+  .molabtn:active{transform:scale(.95);}
+  .stage{height:170px; position:relative; margin:4px auto 8px; overflow:hidden;}
+  .floaty{position:absolute; left:50%; transform:translateX(-50%); bottom:0; animation:floaty 2.4s ease-in-out infinite;}
+  @keyframes floaty{0%,100%{transform:translateX(-50%) translateY(0) rotate(-4deg);}50%{transform:translateX(-50%) translateY(-22px) rotate(4deg);}}
+  .bal{position:absolute; font-size:28px; animation:rise 3.2s linear infinite;}
+  @keyframes rise{from{transform:translateY(60px);opacity:0;}10%{opacity:1;}to{transform:translateY(-190px);opacity:0;}}
+  .bigstars{font-size:52px; letter-spacing:6px; margin:6px 0;}
+  .bigstars span{display:inline-block; animation:drop .5s both;}
+  .bigstars span:nth-child(2){animation-delay:.15s;} .bigstars span:nth-child(3){animation-delay:.3s;}
+  @keyframes drop{from{transform:translateY(-40px) scale(.3); opacity:0;}to{transform:none; opacity:1;}}
+  #confetti{position:fixed; inset:0; pointer-events:none; z-index:50;}
+  .conf{position:absolute; width:10px; height:14px; border-radius:2px; animation:conf 1.1s ease-out forwards;}
+  @keyframes conf{to{transform:translateY(120px) rotate(320deg); opacity:0;}}
+  .modal{position:fixed; inset:0; z-index:60; background:rgba(40,46,80,.45); display:none; align-items:center; justify-content:center; padding:20px;}
+  .modal.open{display:flex;}
+  .modal .box{background:#fff; border-radius:22px; padding:20px; max-width:430px; box-shadow:var(--shadow); max-height:84vh; overflow:auto;}
+  .modal h3{margin:0 0 8px;}
+  .modal p{color:var(--ink2); font-size:14px; line-height:1.5;}
+  .modal .close{margin-top:10px; border:none; background:var(--blue); color:#fff; font-weight:700; padding:12px 18px; border-radius:14px; cursor:pointer; width:100%; font-size:16px;}
+  .credit{text-align:center; color:#9aa0c0; font-size:12px; margin:18px 0 6px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand"><div class="logo">🦉</div><span>Minik Dâhi</span></div>
+    <div class="spacer"></div>
+    <div class="pill">⭐ <span id="starCount">0</span></div>
+    <button class="iconbtn" id="soundBtn" title="Ses">🔊</button>
+    <button class="iconbtn" id="infoBtn" title="Bilgi">ℹ️</button>
+  </div>
+
+  <section class="screen active" id="home">
+    <div class="hero">
+      <div id="heroMascot"></div>
+      <div>
+        <h1>Merhaba! Ben Baykuş Bilge 🦉</h1>
+        <p>Haydi birlikte zeka oyunları oynayalım! Bir durak seç. Her soruda <b>çözümünü</b> de öğreniriz.</p>
+      </div>
+    </div>
+    <div class="maptitle">📚 DERSHANE YOLU — bir durak seç</div>
+    <div class="path" id="path"></div>
+    <div class="credit" id="credit"></div>
+  </section>
+
+  <section class="screen" id="lesson">
+    <div class="lhead">
+      <button class="back" id="lessonBack">⬅️</button>
+      <div class="progress"><i id="prog"></i></div>
+    </div>
+    <div class="qnum" id="qnum"></div>
+    <div class="qcard">
+      <div class="qtop"><span id="qemoji" style="font-size:24px;"></span><span id="qmod"></span></div>
+      <button class="listen" id="listenBtn">🔊 Dinle</button>
+      <div class="qinstr" id="qinstr"></div>
+      <div class="prompt" id="qprompt"></div>
+      <div class="opts" id="qopts"></div>
+      <div class="feed" id="qfeed"></div>
+      <div class="why" id="qwhy"></div>
+      <button class="contBtn" id="contBtn">Devam ▶</button>
+      <button class="contBtn" id="similarBtn" style="background:linear-gradient(135deg,#ffb13c,#ff7d7d)">➕ Benzer sorularla çalış</button>
+    </div>
+  </section>
+
+  <section class="screen" id="mola">
+    <div class="molacard">
+      <div class="stage" id="molaStage"></div>
+      <h2 id="molaTitle">Mola zamanı! 🎉</h2>
+      <p id="molaText"></p>
+      <button class="molabtn" id="molaBtn">▶ Derse Dön</button>
+    </div>
+  </section>
+
+  <section class="screen" id="done">
+    <div class="molacard">
+      <div id="doneMascot" style="margin:0 auto;"></div>
+      <h2 id="doneTitle">Tebrikler! 🏅</h2>
+      <div class="bigstars" id="doneStars"></div>
+      <p id="doneText"></p>
+      <button class="molabtn" id="doneBtn">🏠 Dershaneye Dön</button>
+    </div>
+  </section>
+</div>
+
+<div id="confetti"></div>
+
+<div class="modal" id="infoModal">
+  <div class="box">
+    <h3>👨‍👩‍👧 Anne-babaya not</h3>
+    <p>Bu uygulama 6-7 yaş (1. sınıf) çocukların <b>BİLSEM genel yetenek</b> becerilerini eğlenerek çalışması için hazırlandı. <b id="qtotal">200</b> özgün soru, 10 modülde toplanmıştır: örüntü, farklı olanı bulma, gruplama, sayılar, toplama-çıkarma, görsel zeka, dikkat, mantık, sözcükler ve şekiller.</p>
+    <p>Her sorunun bir <b>çözümü (Neden?)</b> vardır; çocuk yalnızca cevaplamaz, nedenini de öğrenir. Yönergeler sesli okunur (🔊), böylece okuması gelişmemiş çocuklar da kullanabilir. Reklam yoktur, internet gerektirmez.</p>
+    <p style="color:#c08; font-size:13px;">Sorular özgündür; gerçek sınav soruları birebir kullanılmamıştır. Yanlış cevapta çocuk cezalandırılmaz; tekrar denemesi için yönlendirilir, ikinci denemede çözüm gösterilir.</p>
+    <button class="close" id="infoClose">Tamam</button>
+  </div>
+</div>
+
+<script>
+/* ===== Mascot ===== */
+function mascot(size){return `<svg width="${size}" height="${size}" viewBox="0 0 120 120" aria-hidden="true">
+<ellipse cx="60" cy="108" rx="34" ry="7" fill="#000" opacity=".08"/>
+<path d="M60 14C34 14 22 36 22 62c0 28 18 44 38 44s38-16 38-44C98 36 86 14 60 14Z" fill="#8f6bd6"/>
+<path d="M60 24c-20 0-30 18-30 40 0 23 14 36 30 36s30-13 30-36c0-22-10-40-30-40Z" fill="#b596ec"/>
+<path d="M60 60c-14 0-22 8-22 22 0 14 10 22 22 22s22-8 22-22c0-14-8-22-22-22Z" fill="#f3ecff"/>
+<circle cx="44" cy="52" r="16" fill="#fff"/><circle cx="76" cy="52" r="16" fill="#fff"/>
+<circle cx="46" cy="54" r="7" fill="#3a2b57"/><circle cx="74" cy="54" r="7" fill="#3a2b57"/>
+<circle cx="48" cy="52" r="2.4" fill="#fff"/><circle cx="76" cy="52" r="2.4" fill="#fff"/>
+<path d="M54 64l6 7 6-7Z" fill="#ffb13c"/>
+<path d="M30 24l10 10M90 24l-10 10" stroke="#8f6bd6" stroke-width="6" stroke-linecap="round"/></svg>`;}
+
+/* ===== 200 soru · 10 modül ===== */
+const M=(id,title,emoji,color,sub,qs)=>({id,title,emoji,color,sub,qs});
+const MODULES=[
+M('oruntu','Örüntüler','🔁','linear-gradient(135deg,#4aa8ff,#6fd0ff)','Sırada ne gelir?',[
+ {instr:'Sırada hangisi gelmeli?',seq:1,prompt:['🔵','🔴','🔵','🔴','?'],opts:[{t:'🔵',ok:1},{t:'🔴'},{t:'🟡'}],why:'Mavi-kırmızı sırayla gidiyor; şimdi mavi sırası.'},
+ {instr:'Sırada hangisi gelmeli?',seq:1,prompt:['🍎','🍌','🍎','🍌','🍎','?'],opts:[{t:'🍌',ok:1},{t:'🍎'},{t:'🍇'}],why:'Elma-muz tekrar ediyor; şimdi muz gelir.'},
+ {instr:'Sırada hangisi gelmeli?',seq:1,prompt:['🐶','🐱','🐶','🐱','🐶','?'],opts:[{t:'🐱',ok:1},{t:'🐶'},{t:'🐭'}],why:'Köpek-kedi sırayla; şimdi kedi.'},
+ {instr:'Sırada hangisi gelmeli?',seq:1,prompt:['⭐','🌙','⭐','🌙','?'],opts:[{t:'⭐',ok:1},{t:'🌙'},{t:'☀️'}],why:'Yıldız-ay sırayla; şimdi yıldız.'},
+ {instr:'Sırada hangisi gelmeli?',seq:1,prompt:['🌞','🌧️','🌞','🌧️','🌞','?'],opts:[{t:'🌧️',ok:1},{t:'🌞'},{t:'❄️'}],why:'Güneş-yağmur sırayla; şimdi yağmur.'},
+ {instr:'Sırada hangisi gelmeli?',seq:1,prompt:['🔺','🔺','🟦','🔺','🔺','🟦','?'],opts:[{t:'🔺',ok:1},{t:'🟦'},{t:'🔵'}],why:'İki üçgen bir kare tekrar ediyor; yeni grup üçgenle başlar.'},
+ {instr:'Sırada hangisi gelmeli?',seq:1,prompt:['🟩','🟥','🟥','🟩','🟥','🟥','?'],opts:[{t:'🟩',ok:1},{t:'🟥'},{t:'🟦'}],why:'Bir yeşil iki kırmızı tekrar ediyor; şimdi yeşil.'},
+ {instr:'Sırada hangisi gelmeli?',seq:1,prompt:['🍓','🍓','🍋','🍓','🍓','🍋','?'],opts:[{t:'🍓',ok:1},{t:'🍋'},{t:'🍊'}],why:'İki çilek bir limon tekrar ediyor; şimdi çilek.'},
+ {instr:'Gittikçe artıyor. Sırada hangisi var?',seq:1,prompt:['⚪','⚪⚪','⚪⚪⚪','?'],opts:[{t:'⚪⚪⚪⚪',ok:1},{t:'⚪'},{t:'⚪⚪'}],why:'Her adımda bir tane artıyor; sırada dört var.'},
+ {instr:'Sırada hangisi gelmeli?',seq:1,prompt:['🔶','🔷','🔶','🔷','?'],opts:[{t:'🔶',ok:1},{t:'🔷'},{t:'🔴'}],why:'Turuncu-mavi sırayla; şimdi turuncu.'},
+ {instr:'Boşluğa hangi sayı gelir?',seq:1,prompt:['1','2','3','?','5'],opts:[{t:'4',ok:1},{t:'6'},{t:'7'}],why:'Sayılar birer birer artıyor: 3’ten sonra 4.'},
+ {instr:'Sırada hangi sayı var?',seq:1,prompt:['2','4','6','?'],opts:[{t:'8',ok:1},{t:'7'},{t:'9'}],why:'İkişer ikişer sayıyoruz: 6’dan sonra 8.'},
+ {instr:'Sırada hangisi gelmeli?',seq:1,prompt:['🐝','🌸','🐝','🌸','🐝','?'],opts:[{t:'🌸',ok:1},{t:'🐝'},{t:'🍯'}],why:'Arı-çiçek sırayla; şimdi çiçek.'},
+ {instr:'Sırada hangisi gelmeli?',seq:1,prompt:['🚗','🚦','🚦','🚗','🚦','🚦','?'],opts:[{t:'🚗',ok:1},{t:'🚦'},{t:'🚙'}],why:'Bir araba iki ışık tekrar ediyor; yeni grup arabayla başlar.'},
+ {instr:'Sırada hangisi gelmeli?',seq:1,prompt:['🔵','🟡','🟢','🔵','🟡','🟢','🔵','?'],opts:[{t:'🟡',ok:1},{t:'🟢'},{t:'🔵'}],why:'Mavi-sarı-yeşil üçlüsü tekrar ediyor; maviden sonra sarı.'},
+ {instr:'Sırada hangisi gelmeli?',seq:1,prompt:['😀','😴','😀','😴','?'],opts:[{t:'😀',ok:1},{t:'😴'},{t:'😢'}],why:'Gülen-uyuyan sırayla; şimdi gülen.'},
+ {instr:'Yönler dönüyor. Sırada hangisi var?',seq:1,prompt:['⬆️','➡️','⬇️','⬅️','⬆️','➡️','?'],opts:[{t:'⬇️',ok:1},{t:'⬅️'},{t:'⬆️'}],why:'Yön saat yönünde dönüyor: sağdan sonra aşağı.'},
+ {instr:'Sırada hangisi gelmeli?',seq:1,prompt:['🥁','🎺','🥁','🎺','🥁','?'],opts:[{t:'🎺',ok:1},{t:'🥁'},{t:'🎸'}],why:'Davul-borazan sırayla; şimdi borazan.'},
+ {instr:'Boşluğa hangi sayı gelir?',seq:1,prompt:['10','9','8','?'],opts:[{t:'7',ok:1},{t:'6'},{t:'8'}],why:'Geriye doğru birer sayıyoruz: 8’den sonra 7.'},
+ {instr:'Sırada hangisi gelmeli?',seq:1,prompt:['🌕','🌗','🌑','🌕','🌗','?'],opts:[{t:'🌑',ok:1},{t:'🌕'},{t:'🌙'}],why:'Dolunay-yarım-yeni ay sırayla; şimdi yeni ay.'},
+]),
+M('farkli','Farklı Olan','🔍','linear-gradient(135deg,#ff7d7d,#ffa48c)','Hangisi farklı?',[
+ {instr:'Hangisi farklı? Ona dokun.',opts:[{t:'🍎'},{t:'🍎'},{t:'🍌',ok:1},{t:'🍎'}],why:'Diğerleri elma, bu muz.'},
+ {instr:'Hangisi farklı? Ona dokun.',opts:[{t:'🐟'},{t:'🐟'},{t:'🐟'},{t:'🐦',ok:1}],why:'Diğerleri balık, bu kuş.'},
+ {instr:'Hangisi top değil? Ona dokun.',opts:[{t:'⚽'},{t:'🏀'},{t:'🎈',ok:1},{t:'🏐'}],why:'Diğerleri top, bu balon.'},
+ {instr:'Hangisi farklı? Ona dokun.',opts:[{t:'🔴'},{t:'🔴'},{t:'🔺',ok:1},{t:'🔴'}],why:'Diğerleri yuvarlak, bu üçgen.'},
+ {instr:'Hangisinin tekerleği farklı? Ona dokun.',opts:[{t:'🚗'},{t:'🚙'},{t:'🚲',ok:1},{t:'🚐'}],why:'Diğerlerinin 4 tekerleği var, bisikletin 2.'},
+ {instr:'Hangisi üzgün? Ona dokun.',opts:[{t:'😀'},{t:'😀'},{t:'😢',ok:1},{t:'😀'}],why:'Diğerleri gülüyor, bu ağlıyor.'},
+ {instr:'Hangisi meyve değil? Ona dokun.',opts:[{t:'🍎'},{t:'🍊'},{t:'🍋'},{t:'🥕',ok:1}],why:'Diğerleri meyve, havuç bir sebze.'},
+ {instr:'Hangisi farklı? Ona dokun.',opts:[{t:'👕'},{t:'👕'},{t:'👖',ok:1},{t:'👕'}],why:'Diğerleri tişört, bu pantolon.'},
+ {instr:'Hangi hayvanın tüyü yok? Ona dokun.',opts:[{t:'🐶'},{t:'🐱'},{t:'🐰'},{t:'🐍',ok:1}],why:'Diğerlerinin tüyü var, yılanın yok.'},
+ {instr:'Hangisi farklı renkte? Ona dokun.',opts:[{t:'🔵'},{t:'🔵'},{t:'🔵'},{t:'🟥',ok:1}],why:'Diğerleri mavi, bu kırmızı.'},
+ {instr:'Hangisi arı değil? Ona dokun.',opts:[{t:'🐝'},{t:'🐝'},{t:'🦋',ok:1},{t:'🐝'}],why:'Diğerleri arı, bu kelebek.'},
+ {instr:'Hangisi ev değil? Ona dokun.',opts:[{t:'🏠'},{t:'🏠'},{t:'🏫',ok:1},{t:'🏠'}],why:'Diğerleri ev, bu okul.'},
+ {instr:'Hangisi kalem değil? Ona dokun.',opts:[{t:'✏️'},{t:'✏️'},{t:'📕',ok:1},{t:'✏️'}],why:'Diğerleri kalem, bu kitap.'},
+ {instr:'Hangisi farklı? Ona dokun.',opts:[{t:'🍇'},{t:'🍇'},{t:'🍇'},{t:'🍓',ok:1}],why:'Diğerleri üzüm, bu çilek.'},
+ {instr:'Hangisi üçgen değil? Ona dokun.',opts:[{t:'🔺'},{t:'🔺'},{t:'⚫',ok:1},{t:'🔺'}],why:'Diğerleri üçgen, bu yuvarlak.'},
+ {instr:'Hangisi denizde yaşar? Ona dokun.',opts:[{t:'🐄'},{t:'🐑'},{t:'🐓'},{t:'🐬',ok:1}],why:'Diğerleri çiftlik hayvanı, yunus denizde yaşar.'},
+ {instr:'Hangisi yiyecek değil? Ona dokun.',opts:[{t:'🍕'},{t:'🍔'},{t:'🌭'},{t:'🚗',ok:1}],why:'Diğerleri yiyecek, bu araba.'},
+ {instr:'Hangisi gökyüzünde değil? Ona dokun.',opts:[{t:'☀️'},{t:'🌙'},{t:'⭐'},{t:'🌵',ok:1}],why:'Diğerleri gökte, kaktüs çölde.'},
+ {instr:'Hangisi müzik aleti değil? Ona dokun.',opts:[{t:'🎸'},{t:'🥁'},{t:'🎺'},{t:'🐟',ok:1}],why:'Diğerleri müzik aleti, bu balık.'},
+ {instr:'Hangisi farklı renkte? Ona dokun.',opts:[{t:'🟨'},{t:'🟨'},{t:'🟨'},{t:'🟩',ok:1}],why:'Diğerleri sarı, bu yeşil.'},
+]),
+M('grup','Gruplama','🧺','linear-gradient(135deg,#45d6a4,#8fe6bf)','Aynı gruba giren hangisi?',[
+ {instr:'Bunlar meyve. Hangisi de meyvedir?',prompt:['🍎','🍌','🍇'],opts:[{t:'🥕'},{t:'🍊',ok:1},{t:'🚗'}],why:'Portakal da bir meyvedir.'},
+ {instr:'Bunlar hayvan. Hangisi de hayvandır?',prompt:['🐶','🐱','🐴'],opts:[{t:'🌳'},{t:'🐰',ok:1},{t:'🎩'}],why:'Tavşan da bir hayvandır.'},
+ {instr:'Bunlar taşıt. Hangisi de taşıttır?',prompt:['🚗','🚌','🚲'],opts:[{t:'✈️',ok:1},{t:'🍕'},{t:'🐸'}],why:'Uçak da bir taşıttır.'},
+ {instr:'Bunlar giysi. Hangisi de giysidir?',prompt:['👕','👖','🧥'],opts:[{t:'🧦',ok:1},{t:'🍎'},{t:'🐟'}],why:'Çorap da bir giysidir.'},
+ {instr:'Bunlar sebze. Hangisi de sebzedir?',prompt:['🥕','🥦','🌽'],opts:[{t:'🍅',ok:1},{t:'⚽'},{t:'📚'}],why:'Domates de bir sebzedir.'},
+ {instr:'Bunlar gökyüzünde olur. Hangisi de olur?',prompt:['☀️','🌙','⭐'],opts:[{t:'☁️',ok:1},{t:'🪑'},{t:'🐌'}],why:'Bulut da gökyüzünde olur.'},
+ {instr:'Bunlar denizde yaşar. Hangisi de yaşar?',prompt:['🐟','🐙','🦀'],opts:[{t:'🐬',ok:1},{t:'🐄'},{t:'🚗'}],why:'Yunus da denizde yaşar.'},
+ {instr:'Bunlar meyve. Hangisi de meyvedir?',prompt:['🍉','🍓','🍑'],opts:[{t:'🍍',ok:1},{t:'🥔'},{t:'⚽'}],why:'Ananas da bir meyvedir.'},
+ {instr:'Bunlar çiftlik hayvanı. Hangisi de öyledir?',prompt:['🐄','🐑','🐓'],opts:[{t:'🐐',ok:1},{t:'🦁'},{t:'✈️'}],why:'Keçi de bir çiftlik hayvanıdır.'},
+ {instr:'Bunlar okul eşyası. Hangisi de öyledir?',prompt:['📚','✏️','🎒'],opts:[{t:'📐',ok:1},{t:'🍔'},{t:'🐸'}],why:'Cetvel de bir okul eşyasıdır.'},
+ {instr:'Bunlar mutfak eşyası. Hangisi de öyledir?',prompt:['🍴','🥄','🍳'],opts:[{t:'🔪',ok:1},{t:'🚗'},{t:'🌳'}],why:'Bıçak da mutfak eşyasıdır.'},
+ {instr:'Bunlar müzik aleti. Hangisi de öyledir?',prompt:['🎸','🥁','🎺'],opts:[{t:'🎹',ok:1},{t:'🐟'},{t:'🧦'}],why:'Piyano da bir müzik aletidir.'},
+ {instr:'Bunlar böcek. Hangisi de böcektir?',prompt:['🐜','🐞','🦗'],opts:[{t:'🐝',ok:1},{t:'🐦'},{t:'🐱'}],why:'Arı da bir böcektir.'},
+ {instr:'Bunlar içecek. Hangisi de içecektir?',prompt:['🥛','🧃','🥤'],opts:[{t:'☕',ok:1},{t:'🍎'},{t:'⚽'}],why:'Kahve de bir içecektir.'},
+ {instr:'Bunlar spor topu. Hangisi de öyledir?',prompt:['⚽','🏀','🎾'],opts:[{t:'🏐',ok:1},{t:'🍌'},{t:'🚗'}],why:'Voleybol topu da bir spor topudur.'},
+ {instr:'Bunlar kış eşyası. Hangisi de öyledir?',prompt:['❄️','⛄','🧤'],opts:[{t:'🧣',ok:1},{t:'🌻'},{t:'🏖️'}],why:'Atkı da bir kış eşyasıdır.'},
+ {instr:'Bunlar vahşi hayvan. Hangisi de öyledir?',prompt:['🦁','🐯','🐘'],opts:[{t:'🦒',ok:1},{t:'🐔'},{t:'🚗'}],why:'Zürafa da vahşi bir hayvandır.'},
+ {instr:'Bunlar kuş. Hangisi de kuştur?',prompt:['🦅','🦉','🦜'],opts:[{t:'🐓',ok:1},{t:'🐟'},{t:'🐝'}],why:'Tavuk da bir kuştur.'},
+ {instr:'Bunlar tatlı. Hangisi de tatlıdır?',prompt:['🍰','🍩','🍪'],opts:[{t:'🍫',ok:1},{t:'🥦'},{t:'🚗'}],why:'Çikolata da bir tatlıdır.'},
+ {instr:'Bunlar oyuncak. Hangisi de oyuncaktır?',prompt:['🧸','🪀','🎲'],opts:[{t:'🪁',ok:1},{t:'🍎'},{t:'🐟'}],why:'Uçurtma da bir oyuncaktır.'},
+]),
+M('sayi','Sayılar','🔢','linear-gradient(135deg,#ffc93c,#ffe08a)','Say, çok-az, sırala',[
+ {instr:'Kaç tane elma var?',prompt:['🍎','🍎','🍎'],opts:[{t:'2'},{t:'3',ok:1},{t:'4'}],why:'Bir, iki, üç: üç elma var.'},
+ {instr:'Kaç tane yıldız var?',prompt:['⭐','⭐','⭐','⭐','⭐'],opts:[{t:'4'},{t:'5',ok:1},{t:'6'}],why:'Beş yıldız saydık.'},
+ {instr:'Kaç tane kurbağa var?',prompt:['🐸','🐸','🐸','🐸'],opts:[{t:'3'},{t:'4',ok:1},{t:'5'}],why:'Dört kurbağa var.'},
+ {instr:'Kaç tane araba var?',prompt:['🚗','🚗','🚗','🚗','🚗','🚗'],opts:[{t:'5'},{t:'6',ok:1},{t:'7'}],why:'Altı araba saydık.'},
+ {instr:'Kaç tane kedi var?',prompt:['🐱','🐱'],opts:[{t:'2',ok:1},{t:'3'},{t:'1'}],why:'İki kedi var.'},
+ {instr:'Kaç tane ördek var?',prompt:['🦆','🦆','🦆','🦆','🦆','🦆','🦆'],opts:[{t:'6'},{t:'7',ok:1},{t:'8'}],why:'Yedi ördek saydık.'},
+ {instr:'Kaç tane balon var?',prompt:['🎈','🎈','🎈','🎈','🎈','🎈','🎈','🎈'],opts:[{t:'7'},{t:'8',ok:1},{t:'9'}],why:'Sekiz balon var.'},
+ {instr:'Kaç tane kurabiye var?',prompt:['🍪'],opts:[{t:'1',ok:1},{t:'2'},{t:'0'}],why:'Sadece bir kurabiye var.'},
+ {instr:'Hangisinde daha ÇOK top var?',opts:[{t:'🏀🏀'},{t:'🏀🏀🏀🏀',ok:1}],why:'Dört, ikiden çoktur.'},
+ {instr:'Hangisinde daha AZ civciv var?',opts:[{t:'🐥🐥🐥'},{t:'🐥',ok:1}],why:'Bir, üçten azdır.'},
+ {instr:'Hangisinde daha ÇOK şeker var?',opts:[{t:'🍬🍬🍬'},{t:'🍬🍬🍬🍬🍬',ok:1}],why:'Beş, üçten çoktur.'},
+ {instr:'Hangisinde daha AZ çiçek var?',opts:[{t:'🌼🌼🌼🌼'},{t:'🌼🌼',ok:1}],why:'İki, dörtten azdır.'},
+ {instr:'Boşluğa hangi sayı gelir?',seq:1,prompt:['1','2','3','?','5'],opts:[{t:'4',ok:1},{t:'6'},{t:'7'}],why:'Sırayla: 3’ten sonra 4 gelir.'},
+ {instr:'Boşluğa hangi sayı gelir?',seq:1,prompt:['2','4','6','?'],opts:[{t:'8',ok:1},{t:'7'},{t:'9'}],why:'İkişer sayıyoruz: 6’dan sonra 8.'},
+ {instr:'Geriye sayıyoruz. Boşluğa ne gelir?',seq:1,prompt:['5','4','3','?','1'],opts:[{t:'2',ok:1},{t:'0'},{t:'6'}],why:'3’ten sonra geriye 2 gelir.'},
+ {instr:'Hangi sayı daha BÜYÜK?',opts:[{t:'3'},{t:'5',ok:1}],why:'Beş, üçten büyüktür.'},
+ {instr:'Hangi sayı daha KÜÇÜK?',opts:[{t:'2',ok:1},{t:'7'}],why:'İki, yediden küçüktür.'},
+ {instr:'Hangi sayı daha BÜYÜK?',opts:[{t:'9',ok:1},{t:'6'}],why:'Dokuz, altıdan büyüktür.'},
+ {instr:'Bir elde kaç parmak var?',prompt:['✋'],opts:[{t:'4'},{t:'5',ok:1},{t:'6'}],why:'Bir elde beş parmak vardır.'},
+ {instr:'İki elde kaç parmak var?',prompt:['✋','✋'],opts:[{t:'9'},{t:'10',ok:1},{t:'11'}],why:'Beş artı beş, on parmak eder.'},
+]),
+M('toplama','Toplama & Çıkarma','➕','linear-gradient(135deg,#ff9e6d,#ffbf99)','Ekle ve çıkar',[
+ {instr:'Kaç tane oldu?',prompt:['🍎🍎','➕','🍎'],opts:[{t:'3',ok:1},{t:'2'},{t:'4'}],why:'2 artı 1, 3 eder.'},
+ {instr:'Kaç tane oldu?',prompt:['🎈🎈🎈','➕','🎈🎈'],opts:[{t:'5',ok:1},{t:'4'},{t:'6'}],why:'3 artı 2, 5 eder.'},
+ {instr:'Biri yenirse kaç kalır?',prompt:['🍪🍪🍪','➖','🍪'],opts:[{t:'2',ok:1},{t:'3'},{t:'1'}],why:'3’ten 1 gidince 2 kalır.'},
+ {instr:'Kaç tane oldu?',prompt:['⭐','➕','⭐'],opts:[{t:'2',ok:1},{t:'1'},{t:'3'}],why:'1 artı 1, 2 eder.'},
+ {instr:'İkisi giderse kaç kalır?',prompt:['🚗🚗🚗🚗','➖','🚗🚗'],opts:[{t:'2',ok:1},{t:'3'},{t:'1'}],why:'4’ten 2 gidince 2 kalır.'},
+ {instr:'Kaç tane oldu?',prompt:['🐥🐥','➕','🐥🐥'],opts:[{t:'4',ok:1},{t:'3'},{t:'5'}],why:'2 artı 2, 4 eder.'},
+ {instr:'İkisi giderse kaç kalır?',prompt:['🍬🍬🍬🍬🍬','➖','🍬🍬'],opts:[{t:'3',ok:1},{t:'2'},{t:'4'}],why:'5’ten 2 gidince 3 kalır.'},
+ {instr:'Kaç tane oldu?',prompt:['🌸','➕','🌸🌸🌸'],opts:[{t:'4',ok:1},{t:'3'},{t:'5'}],why:'1 artı 3, 4 eder.'},
+ {instr:'Kaç tane oldu?',prompt:['🏀🏀🏀','➕','🏀🏀🏀'],opts:[{t:'6',ok:1},{t:'5'},{t:'7'}],why:'3 artı 3, 6 eder.'},
+ {instr:'Biri giderse kaç kalır?',prompt:['🍊🍊🍊🍊','➖','🍊'],opts:[{t:'3',ok:1},{t:'4'},{t:'2'}],why:'4’ten 1 gidince 3 kalır.'},
+ {instr:'Kaç tane oldu?',prompt:['🐱🐱','➕','🐱'],opts:[{t:'3',ok:1},{t:'2'},{t:'4'}],why:'2 artı 1, 3 eder.'},
+ {instr:'Üçü giderse kaç kalır?',prompt:['🎁🎁🎁🎁🎁','➖','🎁🎁🎁'],opts:[{t:'2',ok:1},{t:'3'},{t:'1'}],why:'5’ten 3 gidince 2 kalır.'},
+ {instr:'Kaç eder?',seq:1,prompt:['2','➕','4'],opts:[{t:'6',ok:1},{t:'5'},{t:'7'}],why:'2 artı 4, 6 eder.'},
+ {instr:'Kaç eder?',seq:1,prompt:['3','➕','4'],opts:[{t:'7',ok:1},{t:'6'},{t:'8'}],why:'3 artı 4, 7 eder.'},
+ {instr:'Kaç eder?',seq:1,prompt:['6','➖','2'],opts:[{t:'4',ok:1},{t:'3'},{t:'5'}],why:'6’dan 2 çıkınca 4 kalır.'},
+ {instr:'Kaç eder?',seq:1,prompt:['7','➖','3'],opts:[{t:'4',ok:1},{t:'5'},{t:'3'}],why:'7’den 3 çıkınca 4 kalır.'},
+ {instr:'Kaç eder?',seq:1,prompt:['5','➕','5'],opts:[{t:'10',ok:1},{t:'9'},{t:'11'}],why:'5 artı 5, 10 eder.'},
+ {instr:'Kaç eder?',seq:1,prompt:['8','➖','4'],opts:[{t:'4',ok:1},{t:'3'},{t:'5'}],why:'8’den 4 çıkınca 4 kalır.'},
+ {instr:'Kaç eder?',seq:1,prompt:['1','➕','0'],opts:[{t:'1',ok:1},{t:'0'},{t:'2'}],why:'1 artı sıfır, yine 1 eder.'},
+ {instr:'Hepsi giderse kaç kalır?',seq:1,prompt:['3','➖','3'],opts:[{t:'0',ok:1},{t:'1'},{t:'3'}],why:'Hepsi gidince geriye sıfır kalır.'},
+]),
+M('gorsel','Görsel Zeka','👀','linear-gradient(135deg,#9b8cff,#c3b8ff)','Aynı, yön, boyut',[
+ {instr:'Yukarıdakinin tıpatıp aynısı hangisi?',prompt:['🐘'],opts:[{t:'🐘',ok:1},{t:'🦒'},{t:'🦛'}],why:'Fil, filin aynısıdır.'},
+ {instr:'Ok sağa bakıyor. Hangisi de sağa bakıyor?',prompt:['➡️'],opts:[{t:'➡️',ok:1},{t:'⬅️'},{t:'⬆️'}],why:'İkisi de sağa bakıyor.'},
+ {instr:'Hangisi ters duruyor? Ona dokun.',opts:[{t:'🙂'},{t:'🙂'},{t:'🙃',ok:1},{t:'🙂'}],why:'Bu yüz ters dönmüş.'},
+ {instr:'Hangi ok farklı yöne bakıyor?',opts:[{t:'⬆️'},{t:'⬆️'},{t:'⬇️',ok:1},{t:'⬆️'}],why:'Bu ok aşağı bakıyor, diğerleri yukarı.'},
+ {instr:'Yukarıdaki yıldızın aynısı hangisi?',prompt:['🌟'],opts:[{t:'🌟',ok:1},{t:'✨'},{t:'💫'}],why:'Aynı parlak yıldız bu.'},
+ {instr:'Aynı şekli bul.',prompt:['🔺'],opts:[{t:'🔺',ok:1},{t:'🔻'},{t:'🔶'}],why:'Aynı yukarı bakan üçgen bu.'},
+ {instr:'Hangisi daha BÜYÜK?',opts:[{t:'🐘',ok:1},{t:'🐁'}],why:'Fil fareden büyüktür.'},
+ {instr:'Hangisi daha KÜÇÜK?',opts:[{t:'🐜',ok:1},{t:'🐕'}],why:'Karınca köpekten küçüktür.'},
+ {instr:'Hangisi daha UZUN?',opts:[{t:'🦒',ok:1},{t:'🐢'}],why:'Zürafa kaplumbağadan uzundur.'},
+ {instr:'Hangisi daha KISA?',opts:[{t:'🚗',ok:1},{t:'🚌'}],why:'Otobüs uzundur, araba daha kısadır.'},
+ {instr:'Hangi ok sağa bakıyor? Ona dokun.',opts:[{t:'⬅️'},{t:'⬅️'},{t:'➡️',ok:1},{t:'⬅️'}],why:'Bu ok sağa bakıyor, diğerleri sola.'},
+ {instr:'Yukarıdaki karenin aynı rengi hangisi?',prompt:['🟦'],opts:[{t:'🟦',ok:1},{t:'🟥'},{t:'🟩'}],why:'Aynı mavi kare bu.'},
+ {instr:'Hangisi yuvarlak?',opts:[{t:'⬛'},{t:'🔺'},{t:'⚫',ok:1}],why:'Yuvarlak olan bu.'},
+ {instr:'Hangisinin köşeleri var?',opts:[{t:'⚫'},{t:'⬛',ok:1},{t:'🔵'}],why:'Karenin köşeleri vardır.'},
+ {instr:'Hangi ay yarım görünüyor?',opts:[{t:'🌕'},{t:'🌗',ok:1},{t:'🌑'}],why:'Bu ay yarım görünüyor.'},
+ {instr:'Yukarıdaki arabanın aynısı hangisi?',prompt:['🚗'],opts:[{t:'🚗',ok:1},{t:'🚙'},{t:'🚐'}],why:'Aynı kırmızı araba bu.'},
+ {instr:'Hangisi daha AĞIR olur?',opts:[{t:'🐘',ok:1},{t:'🐈'}],why:'Fil kediden çok daha ağırdır.'},
+ {instr:'Hangi kelebek diğerleriyle aynı?',prompt:['🦋'],opts:[{t:'🦋',ok:1},{t:'🐛'},{t:'🐝'}],why:'Aynı kelebek bu.'},
+ {instr:'Hangi ok yukarı bakıyor? Ona dokun.',opts:[{t:'⬇️'},{t:'⬆️',ok:1},{t:'⬇️'}],why:'Yukarı bakan ok bu.'},
+ {instr:'Hangisi tam yuvarlak?',opts:[{t:'🌕',ok:1},{t:'🌓'},{t:'🌑'}],why:'Dolunay tam yuvarlaktır.'},
+]),
+M('dikkat','Dikkat & Hafıza','🧠','linear-gradient(135deg,#2fc7c7,#7fe3e3)','Dikkatini topla!',[
+ {instr:'Hangi meyveden İKİ tane var? Ona dokun.',prompt:['🍓','🍋','🍓','🍊'],opts:[{t:'🍓',ok:1},{t:'🍋'},{t:'🍊'}],why:'İki çilek var, diğerlerinden birer tane.'},
+ {instr:'Kaç tane yıldız gizlenmiş?',prompt:['🌙','⭐','🌙','⭐','⭐','🌙'],opts:[{t:'2'},{t:'3',ok:1},{t:'4'}],why:'Üç yıldız saydık.'},
+ {instr:'Hangisi gülmüyor? Ona dokun.',opts:[{t:'😄'},{t:'😄'},{t:'😐',ok:1},{t:'😄'}],why:'Bu yüz gülmüyor.'},
+ {instr:'Peynirlerin arasındaki fareyi bul!',prompt:['🧀','🧀','🐭','🧀'],opts:[{t:'🧀'},{t:'🐭',ok:1},{t:'🧀'}],why:'Peynirlerin arasında bir fare saklanmış.'},
+ {instr:'Hangi renkten daha ÇOK var?',prompt:['🔴','🔵','🔴','🔴','🔵'],opts:[{t:'🔴',ok:1},{t:'🔵'}],why:'Üç kırmızı, iki mavi var; kırmızı daha çok.'},
+ {instr:'Arıların arasındaki kelebeği bul!',prompt:['🐝','🐝','🐝','🦋','🐝'],opts:[{t:'🐝'},{t:'🦋',ok:1},{t:'🐝'}],why:'Arıların arasında bir kelebek var.'},
+ {instr:'Hangi taşıttan İKİ tane var?',prompt:['🚗','🚕','🚗','🚌'],opts:[{t:'🚗',ok:1},{t:'🚕'},{t:'🚌'}],why:'İki aynı araba var.'},
+ {instr:'Kaç tane elma var?',prompt:['🍎','🍌','🍎','🍇','🍎'],opts:[{t:'2'},{t:'3',ok:1},{t:'4'}],why:'Araya karışmış ama üç elma var.'},
+ {instr:'Hangisi ağlıyor? Ona dokun.',opts:[{t:'😀'},{t:'😀'},{t:'😭',ok:1},{t:'😀'}],why:'Bu yüz ağlıyor.'},
+ {instr:'Hangisi farklı renkte? Ona dokun.',opts:[{t:'🟩'},{t:'🟩'},{t:'🟩'},{t:'🟨',ok:1}],why:'Biri sarı, diğerleri yeşil.'},
+ {instr:'Bulutların arasındaki yıldızı bul!',prompt:['☁️','⭐','☁️','☁️'],opts:[{t:'☁️'},{t:'⭐',ok:1},{t:'☁️'}],why:'Bulutların arasında bir yıldız var.'},
+ {instr:'Hangi civcivden daha ÇOK var?',prompt:['🐥','🐣','🐥','🐥','🐣'],opts:[{t:'🐥',ok:1},{t:'🐣'}],why:'Sarı civciv (🐥) daha çok.'},
+ {instr:'Kaç tane kırmızı kalp var?',prompt:['❤️','💛','❤️','💙','❤️'],opts:[{t:'2'},{t:'3',ok:1},{t:'4'}],why:'Üç kırmızı kalp var.'},
+ {instr:'Hangi zil susturulmuş? Ona dokun.',opts:[{t:'🔔'},{t:'🔔'},{t:'🔕',ok:1},{t:'🔔'}],why:'Bu zil susturulmuş.'},
+ {instr:'Hangi şapkadan İKİ tane var?',prompt:['🎩','👒','🎩','🧢'],opts:[{t:'🎩',ok:1},{t:'👒'},{t:'🧢'}],why:'İki silindir şapka var.'},
+ {instr:'Yaprakların arasındaki tırtılı bul!',prompt:['🍃','🍃','🐛','🍃'],opts:[{t:'🍃'},{t:'🐛',ok:1},{t:'🍃'}],why:'Yaprakların arasında bir tırtıl var.'},
+ {instr:'Kaç tane balık var?',prompt:['🐙','🐟','🐙','🐟','🐟'],opts:[{t:'2'},{t:'3',ok:1},{t:'4'}],why:'Üç balık var, ikisi ahtapot.'},
+ {instr:'Hangisi farklı meyve? Ona dokun.',opts:[{t:'🍎'},{t:'🍎'},{t:'🍎'},{t:'🍐',ok:1}],why:'Biri armut, diğerleri elma.'},
+ {instr:'Kaç tane top var? (Balonu sayma!)',prompt:['⚽','⚽','🎈','⚽'],opts:[{t:'3',ok:1},{t:'4'},{t:'2'}],why:'Üç top var; balon bir top değildir.'},
+ {instr:'Kilitlerin arasındaki anahtarı bul!',prompt:['🔒','🔒','🔑','🔒'],opts:[{t:'🔒'},{t:'🔑',ok:1},{t:'🔒'}],why:'Kilitlerin arasında bir anahtar var.'},
+]),
+M('mantik','Mantık & Eşleştirme','🧩','linear-gradient(135deg,#ff8fb3,#ffc0d4)','Şuna göre bu',[
+ {instr:'Anahtar kilidi açar. Kalem neyi yazar?',prompt:['✏️','→','?'],opts:[{t:'📒',ok:1},{t:'🍎'},{t:'🐱'}],why:'Kalemle deftere yazı yazılır.'},
+ {instr:'Ele eldiven giyilir. Ayağa ne giyilir?',prompt:['🦶','→','?'],opts:[{t:'👟',ok:1},{t:'🍎'},{t:'🚗'}],why:'Ayağa ayakkabı giyilir.'},
+ {instr:'Köpek kemiği sever. Kedi neyi sever?',prompt:['🐱','→','?'],opts:[{t:'🐟',ok:1},{t:'🍎'},{t:'🚗'}],why:'Kedi balığı çok sever.'},
+ {instr:'Gündüz güneş olur. Gece ne olur?',opts:[{t:'🌙',ok:1},{t:'🌈'},{t:'🔥'}],why:'Gece gökyüzünde ay olur.'},
+ {instr:'Tavuktan yumurta olur. İnekten ne olur?',prompt:['🐄','→','?'],opts:[{t:'🥛',ok:1},{t:'🍎'},{t:'🚗'}],why:'İnekten süt gelir.'},
+ {instr:'Arıdan bal olur. Koyundan ne olur?',prompt:['🐑','→','?'],opts:[{t:'🧶',ok:1},{t:'🍌'},{t:'🚗'}],why:'Koyunun yününden yün (iplik) olur.'},
+ {instr:'Çorapla birlikte ne giyilir?',prompt:['🧦','→','?'],opts:[{t:'👟',ok:1},{t:'🍎'},{t:'🐸'}],why:'Çorabın üstüne ayakkabı giyilir.'},
+ {instr:'Çorba neyle içilir?',opts:[{t:'🥣',ok:1},{t:'🍕'},{t:'🎈'}],why:'Çorba kase ve kaşıkla içilir.'},
+ {instr:'Balık suda yüzer. Kuş nerede uçar?',prompt:['🐦','→','?'],opts:[{t:'☁️',ok:1},{t:'🌊'},{t:'🕳️'}],why:'Kuş gökyüzünde uçar.'},
+ {instr:'Kışın kar yağar. Yazın ne olur?',opts:[{t:'☀️',ok:1},{t:'❄️'},{t:'🧤'}],why:'Yazın hava sıcak ve güneşli olur.'},
+ {instr:'Doktor hastanede çalışır. Öğretmen nerede?',opts:[{t:'🏫',ok:1},{t:'🏪'},{t:'🏠'}],why:'Öğretmen okulda çalışır.'},
+ {instr:'Yağmurda şemsiye tutulur. Güneşte ne takılır?',opts:[{t:'🕶️',ok:1},{t:'🧥'},{t:'🧤'}],why:'Güneşte gözlük takılır.'},
+ {instr:'Dişler neyle fırçalanır?',opts:[{t:'🪥',ok:1},{t:'🍴'},{t:'🎈'}],why:'Dişler diş fırçasıyla fırçalanır.'},
+ {instr:'Yağmurda dışarı çıkınca ne gerekir?',opts:[{t:'☂️',ok:1},{t:'🕶️'},{t:'🧦'}],why:'Yağmurda ıslanmamak için şemsiye gerekir.'},
+ {instr:'Büyük kelimesinin zıttı (tersi) nedir?',opts:[{t:'Küçük',ok:1},{t:'Uzun'},{t:'Kırmızı'}],why:'Büyüğün zıttı küçüktür.'},
+ {instr:'Sıcak kelimesinin zıttı nedir?',opts:[{t:'Soğuk',ok:1},{t:'Islak'},{t:'Hızlı'}],why:'Sıcağın zıttı soğuktur.'},
+ {instr:'Gece kelimesinin zıttı nedir?',opts:[{t:'Gündüz',ok:1},{t:'Ay'},{t:'Kuş'}],why:'Gecenin zıttı gündüzdür.'},
+ {instr:'Açık kelimesinin zıttı nedir?',opts:[{t:'Kapalı',ok:1},{t:'Yeşil'},{t:'Büyük'}],why:'Açığın zıttı kapalıdır.'},
+ {instr:'Hızlı kelimesinin zıttı nedir?',opts:[{t:'Yavaş',ok:1},{t:'Ağır'},{t:'Mutlu'}],why:'Hızlının zıttı yavaştır.'},
+ {instr:'Uzun kelimesinin zıttı nedir?',opts:[{t:'Kısa',ok:1},{t:'Geniş'},{t:'Sıcak'}],why:'Uzunun zıttı kısadır.'},
+]),
+M('sozcuk','Sözcükler & Sesler','🔤','linear-gradient(135deg,#f6a94a,#ffce8a)','Harf, hece, kelime',[
+ {instr:'Hangisi "K" sesiyle başlar?',opts:[{t:'🐱 Kedi',ok:1},{t:'🍎 Elma'},{t:'🐟 Balık'}],why:'Kedi, "K" sesiyle başlar.'},
+ {instr:'Hangisi "E" sesiyle başlar?',opts:[{t:'🍎 Elma',ok:1},{t:'🐶 Köpek'},{t:'🌳 Ağaç'}],why:'Elma, "E" sesiyle başlar.'},
+ {instr:'Hangisi "B" sesiyle başlar?',opts:[{t:'🐟 Balık',ok:1},{t:'🍎 Elma'},{t:'🐱 Kedi'}],why:'Balık, "B" sesiyle başlar.'},
+ {instr:'Hangisi "M" sesiyle başlar?',opts:[{t:'🍌 Muz',ok:1},{t:'🍎 Elma'},{t:'🐶 Köpek'}],why:'Muz, "M" sesiyle başlar.'},
+ {instr:'Hangisi "A" sesiyle başlar?',opts:[{t:'🌳 Ağaç',ok:1},{t:'🐟 Balık'},{t:'🐱 Kedi'}],why:'Ağaç, "A" sesiyle başlar.'},
+ {instr:'Hangisi "T" sesiyle başlar?',opts:[{t:'⚽ Top',ok:1},{t:'🍎 Elma'},{t:'🐶 Köpek'}],why:'Top, "T" sesiyle başlar.'},
+ {instr:'KALEM kelimesi kaç hecelidir?',prompt:['✏️ KA-LEM'],opts:[{t:'2',ok:1},{t:'1'},{t:'3'}],why:'Ka-lem: iki hece.'},
+ {instr:'ARABA kelimesi kaç hecelidir?',prompt:['🚗 A-RA-BA'],opts:[{t:'3',ok:1},{t:'2'},{t:'4'}],why:'A-ra-ba: üç hece.'},
+ {instr:'TOP kelimesi kaç hecelidir?',prompt:['⚽ TOP'],opts:[{t:'1',ok:1},{t:'2'},{t:'3'}],why:'Top: tek hece.'},
+ {instr:'KEDİ kelimesi kaç hecelidir?',prompt:['🐱 KE-Dİ'],opts:[{t:'2',ok:1},{t:'1'},{t:'3'}],why:'Ke-di: iki hece.'},
+ {instr:'KELEBEK kelimesi kaç hecelidir?',prompt:['🦋 KE-LE-BEK'],opts:[{t:'3',ok:1},{t:'2'},{t:'4'}],why:'Ke-le-bek: üç hece.'},
+ {instr:'Hangisi bir hayvan adıdır?',opts:[{t:'Kedi',ok:1},{t:'Masa'},{t:'Elma'}],why:'Kedi bir hayvandır.'},
+ {instr:'Hangisi bir meyve adıdır?',opts:[{t:'Çilek',ok:1},{t:'Kalem'},{t:'Araba'}],why:'Çilek bir meyvedir.'},
+ {instr:'Hangisi bir renk adıdır?',opts:[{t:'Mavi',ok:1},{t:'Köpek'},{t:'Kapı'}],why:'Mavi bir renktir.'},
+ {instr:'Hangisi bir sayıdır?',opts:[{t:'Üç',ok:1},{t:'Masa'},{t:'Yeşil'}],why:'Üç bir sayıdır.'},
+ {instr:'"Gündüz" kelimesinin zıttı nedir?',opts:[{t:'Gece',ok:1},{t:'Ay'},{t:'Kuş'}],why:'Gündüzün zıttı gecedir.'},
+ {instr:'"Aç" kelimesinin zıttı nedir?',opts:[{t:'Tok',ok:1},{t:'Susuz'},{t:'Mutlu'}],why:'Açın zıttı toktur.'},
+ {instr:'Hangi kelime daha UZUNDUR?',opts:[{t:'Araba',ok:1},{t:'Ev'}],why:'Araba, ev kelimesinden daha çok harflidir.'},
+ {instr:'Hangisi "birden çok" demektir?',opts:[{t:'Kediler',ok:1},{t:'Kedi'}],why:'Kediler, birden fazla kedi demektir.'},
+ {instr:'Hangisi bir selamlaşma sözüdür?',opts:[{t:'Merhaba',ok:1},{t:'Masa'},{t:'Mavi'}],why:'Merhaba, selamlaşırken söylenir.'},
+]),
+M('sekil','Şekiller & Uzay','🔷','linear-gradient(135deg,#5bd1e6,#9fe8f2)','Şekil ve yön',[
+ {instr:'Hangisi üçgendir?',opts:[{t:'🔺',ok:1},{t:'⬛'},{t:'⚫'}],why:'Üç köşeli olan üçgendir.'},
+ {instr:'Hangisi karedir?',opts:[{t:'⬛',ok:1},{t:'⚫'},{t:'🔺'}],why:'Dört eşit kenarlı olan karedir.'},
+ {instr:'Hangisi dairedir?',opts:[{t:'⚫',ok:1},{t:'⬛'},{t:'🔺'}],why:'Yuvarlak olan dairedir.'},
+ {instr:'Hangisi yıldızdır?',opts:[{t:'⭐',ok:1},{t:'❤️'},{t:'🔷'}],why:'Beş uçlu olan yıldızdır.'},
+ {instr:'Hangisi kalptir?',opts:[{t:'❤️',ok:1},{t:'⭐'},{t:'⬛'}],why:'Sevgi şekli olan kalptir.'},
+ {instr:'Kaç tane üçgen var?',prompt:['🔺','🔺','🔺'],opts:[{t:'3',ok:1},{t:'2'},{t:'4'}],why:'Üç üçgen saydık.'},
+ {instr:'Kaç tane kare var?',prompt:['⬛','⬛'],opts:[{t:'2',ok:1},{t:'3'},{t:'1'}],why:'İki kare var.'},
+ {instr:'Kaç tane daire var?',prompt:['⚫','⚫','⚫','⚫'],opts:[{t:'4',ok:1},{t:'3'},{t:'5'}],why:'Dört daire saydık.'},
+ {instr:'Ok nereyi gösteriyor?',prompt:['⬆️'],opts:[{t:'Yukarı',ok:1},{t:'Aşağı'},{t:'Sağ'}],why:'Ok yukarıyı gösteriyor.'},
+ {instr:'Ok nereyi gösteriyor?',prompt:['⬇️'],opts:[{t:'Aşağı',ok:1},{t:'Yukarı'},{t:'Sol'}],why:'Ok aşağıyı gösteriyor.'},
+ {instr:'Ok nereyi gösteriyor?',prompt:['➡️'],opts:[{t:'Sağ',ok:1},{t:'Sol'},{t:'Yukarı'}],why:'Ok sağı gösteriyor.'},
+ {instr:'Ok nereyi gösteriyor?',prompt:['⬅️'],opts:[{t:'Sol',ok:1},{t:'Sağ'},{t:'Aşağı'}],why:'Ok solu gösteriyor.'},
+ {instr:'Hangisi yuvarlak DEĞİL? Ona dokun.',opts:[{t:'⚫'},{t:'⚫'},{t:'🔺',ok:1},{t:'⚫'}],why:'Üçgen yuvarlak değildir.'},
+ {instr:'Hangisinin köşeleri var?',opts:[{t:'⚫'},{t:'⬛',ok:1},{t:'⚫'}],why:'Karenin köşeleri vardır, dairenin yoktur.'},
+ {instr:'Kırmızı olanı bul.',opts:[{t:'🟥',ok:1},{t:'🟦'},{t:'🟩'}],why:'Kırmızı kare budur.'},
+ {instr:'Mavi olanı bul.',opts:[{t:'🔴'},{t:'🔵',ok:1},{t:'🟡'}],why:'Mavi daire budur.'},
+ {instr:'Yeşil olanı bul.',opts:[{t:'🟥'},{t:'🟩',ok:1},{t:'🟦'}],why:'Yeşil olan budur.'},
+ {instr:'Kaç tane yıldız var?',prompt:['⭐','🔺','⭐','⬛','⭐'],opts:[{t:'3',ok:1},{t:'2'},{t:'4'}],why:'Araya karışsa da üç yıldız var.'},
+ {instr:'Hangisi tam (dolu) yuvarlaktır?',opts:[{t:'🌕',ok:1},{t:'🌓'},{t:'🌑'}],why:'Dolunay tam yuvarlaktır.'},
+ {instr:'Hangisi üçgene benzer?',opts:[{t:'🍕',ok:1},{t:'🍔'},{t:'🏀'}],why:'Pizza dilimi üçgene benzer.'},
+]),
+M('zeka','Zeka Bulmacaları','💡','linear-gradient(135deg,#ff6fb5,#ffa6d4)','Düşün ve çöz!',[
+ {instr:'💡 Bir elmanın yarısını yedin. Geriye ne kadar kalır?',opts:[{t:'Yarım',ok:1},{t:'Tam'},{t:'Hiç'}],why:'Yarısını yiyince geriye yarısı kalır.'},
+ {instr:'💡 Dalda 3 kuş vardı, 1 tanesi uçtu. Kaç kuş kaldı?',prompt:['🐦','🐦','🐦'],opts:[{t:'2',ok:1},{t:'3'},{t:'1'}],why:'3 kuştan 1 uçunca geriye 2 kuş kalır.'},
+ {instr:'💡 Hangisi daha ağır: 1 kilo pamuk mu, 1 kilo demir mi?',opts:[{t:'İkisi eşit',ok:1},{t:'Demir'},{t:'Pamuk'}],why:'İkisi de 1 kilo; ağırlıkları eşittir.'},
+ {instr:'💡 Kutuda 2 kırmızı, 1 mavi top var. Bakmadan çekersen en çok hangi renk gelir?',prompt:['🔴','🔴','🔵'],opts:[{t:'🔴',ok:1},{t:'🔵'}],why:'Kırmızı daha çok olduğu için kırmızı gelme ihtimali yüksektir.'},
+ {instr:'💡 Dün bugünden önceydi. Peki yarın bugünden ne zaman gelir?',opts:[{t:'Sonra',ok:1},{t:'Önce'}],why:'Yarın her zaman bugünden sonra gelir.'},
+ {instr:'💡 Yarışta kaplumbağa, tavşan ve salyangoz var. Kim kazanır?',prompt:['🐢','🐇','🐌'],opts:[{t:'🐇',ok:1},{t:'🐢'},{t:'🐌'}],why:'Tavşan en hızlı koştuğu için önce varır.'},
+ {instr:'💡 Sabah uyandığımızda ilk ne yaparız?',opts:[{t:'Gözümüzü açarız',ok:1},{t:'Uyuruz'},{t:'Yatarız'}],why:'Önce uyanıp gözümüzü açarız.'},
+ {instr:'💡 Kardan adamı en çok ne eritir?',opts:[{t:'☀️ Güneş',ok:1},{t:'❄️ Kar'},{t:'🧤 Eldiven'}],why:'Güneşin sıcağı karı eritir.'},
+ {instr:'💡 5 parmağın var. 2 tanesini kaparsan kaç parmak açık kalır?',prompt:['✋'],opts:[{t:'3',ok:1},{t:'2'},{t:'5'}],why:'5 parmaktan 2 kapanınca 3 parmak açık kalır.'},
+ {instr:'💡 Balık nerede yaşayamaz?',opts:[{t:'Karada',ok:1},{t:'Denizde'},{t:'Gölde'}],why:'Balık suda yaşar; karada yaşayamaz.'},
+ {instr:'💡 İçi hava dolu, hafiftir ve uçabilir. Nedir?',opts:[{t:'🎈 Balon',ok:1},{t:'🪨 Taş'},{t:'📦 Kutu'}],why:'Balonun içi hava doludur, hafiftir ve uçar.'},
+ {instr:'💡 Gece parlar, gündüz kaybolur. Nedir?',opts:[{t:'⭐ Yıldız',ok:1},{t:'☀️ Güneş'},{t:'🌳 Ağaç'}],why:'Yıldızlar gece görünür, gündüz kaybolur.'},
+ {instr:'💡 Bir köpek ve bir kedinin toplam kaç bacağı vardır?',prompt:['🐕','🐈'],opts:[{t:'8',ok:1},{t:'4'},{t:'6'}],why:'Her birinin 4 bacağı var; 4 artı 4, 8 eder.'},
+ {instr:'💡 Bir pastayı 2 arkadaşa eşit bölersen her biri ne kadar alır?',prompt:['🎂'],opts:[{t:'Yarım',ok:1},{t:'Tam'},{t:'Çeyrek'}],why:'İki eşit parçaya bölünce herkese yarım düşer.'},
+ {instr:'💡 Toprağa tohum ekilince zamanla ne olur?',opts:[{t:'🌱 Fidan',ok:1},{t:'🪨 Taş'},{t:'🚗 Araba'}],why:'Tohum büyüyünce önce fidan, sonra ağaç olur.'},
+ {instr:'💡 Yumurtadan hangisi çıkar?',opts:[{t:'🐣 Civciv',ok:1},{t:'🐘 Fil'},{t:'🐕 Köpek'}],why:'Yumurtadan civciv çıkar.'},
+ {instr:'💡 Yaşamak için hangisinin suya ihtiyacı vardır?',opts:[{t:'🌻 Çiçek',ok:1},{t:'🪨 Taş'},{t:'⚽ Top'}],why:'Çiçek yaşamak için suya ihtiyaç duyar.'},
+ {instr:'💡 Hangisi en soğuktur?',opts:[{t:'🧊 Buz',ok:1},{t:'🔥 Ateş'},{t:'☀️ Güneş'}],why:'Buz en soğuğudur.'},
+ {instr:'💡 Saat 3’ten sonra hangi saat gelir?',opts:[{t:'4',ok:1},{t:'2'},{t:'6'}],why:'Saatler sırayla ilerler: 3’ten sonra 4.'},
+ {instr:'💡 Zor! 2 çocuk 2 elmayı 2 dakikada yer. 1 çocuk 1 elmayı kaç dakikada yer?',opts:[{t:'2',ok:1},{t:'1'},{t:'4'}],why:'Her çocuk kendi elmasını 2 dakikada yer; süre yine 2 dakikadır.'},
+]),
+];
+
+/* === ZOR & ÇEŞİTLİ EK SORULAR (zorluk sona doğru artar) === */
+const EXTRA={
+ oruntu:[
+  {instr:'Zor! Boşluğa hangi sayı gelir?',seq:1,prompt:['1','4','7','?'],opts:[{t:'10',ok:1},{t:'9'},{t:'8'}],why:'Üçer üçer artıyor: 7 artı 3, 10.'},
+  {instr:'Zor! Beşer sayalım. Boşluğa ne gelir?',seq:1,prompt:['5','10','15','?'],opts:[{t:'20',ok:1},{t:'16'},{t:'25'}],why:'Beşer beşer: 15 artı 5, 20.'},
+  {instr:'Zor! Sırada hangisi gelmeli?',seq:1,prompt:['🟢','🟢','🔴','🟢','🟢','🔴','🟢','🟢','?'],opts:[{t:'🔴',ok:1},{t:'🟢'},{t:'🔵'}],why:'İki yeşil bir kırmızı tekrar ediyor; iki yeşilden sonra kırmızı.'},
+  {instr:'Zor! Her adımda artıyor. Sırada hangisi var?',seq:1,prompt:['🔵','🔵🔵','🔵🔵🔵','🔵🔵🔵🔵','?'],opts:[{t:'🔵🔵🔵🔵🔵',ok:1},{t:'🔵🔵🔵'},{t:'🔵'}],why:'Her adımda bir artıyor; sırada beş var.'},
+  {instr:'Zor! Geri sayıyoruz. Boşluğa ne gelir?',seq:1,prompt:['10','8','6','?'],opts:[{t:'4',ok:1},{t:'5'},{t:'7'}],why:'İkişer azalıyor: 6 eksi 2, 4.'},
+  {instr:'Zor! Sırada hangisi gelmeli?',seq:1,prompt:['🔺','🔻','🔺','🔻','🔺','?'],opts:[{t:'🔻',ok:1},{t:'🔺'},{t:'🔶'}],why:'Yukarı-aşağı üçgen sırayla; şimdi aşağı bakan.'},
+ ],
+ farkli:[
+  {instr:'Zor! Hangisi farklı? (Say!)',opts:[{t:'🍎🍎'},{t:'🍎🍎'},{t:'🍎🍎🍎',ok:1},{t:'🍎🍎'}],why:'Diğerlerinde iki elma var, bunda üç elma.'},
+  {instr:'Zor! Hangisi uçamaz? Ona dokun.',opts:[{t:'🦅'},{t:'🦋'},{t:'🐧',ok:1},{t:'🐝'}],why:'Penguen bir kuştur ama uçamaz.'},
+  {instr:'Zor! Hangisinin bacağı yok? Ona dokun.',opts:[{t:'🐕'},{t:'🐈'},{t:'🐍',ok:1},{t:'🐑'}],why:'Yılanın bacağı yoktur.'},
+  {instr:'Zor! Hangisi gündüz görünür? Ona dokun.',opts:[{t:'🌙'},{t:'⭐'},{t:'☀️',ok:1}],why:'Güneş gündüz görünür, diğerleri gece.'},
+  {instr:'Zor! Hangisi suda yüzmeyi sevmez? Ona dokun.',opts:[{t:'🐟'},{t:'🦆'},{t:'🐬'},{t:'🐈',ok:1}],why:'Kedi suda yüzmeyi sevmez.'},
+ ],
+ grup:[
+  {instr:'Zor! Hangisi suda yaşar?',opts:[{t:'🐙',ok:1},{t:'🐒'},{t:'🦒'}],why:'Ahtapot denizde yaşar.'},
+  {instr:'Zor! Hangisi uçarak hareket eder?',opts:[{t:'🦋',ok:1},{t:'🐢'},{t:'🐍'}],why:'Kelebek kanatlarıyla uçar.'},
+  {instr:'Zor! Hangisi elektrikle çalışır?',opts:[{t:'📺',ok:1},{t:'⚽'},{t:'🍎'}],why:'Televizyon elektrikle çalışır.'},
+  {instr:'Zor! Karanlıkta hangisi ışık verir?',opts:[{t:'🔦',ok:1},{t:'🌻'},{t:'🧦'}],why:'El feneri karanlıkta ışık verir.'},
+  {instr:'Zor! Hangisi havada uçan bir taşıttır?',opts:[{t:'🚁',ok:1},{t:'🚗'},{t:'🚲'}],why:'Helikopter havada uçan bir taşıttır.'},
+ ],
+ sayi:[
+  {instr:'Zor! Soldan 3. kutu hangi renktedir?',prompt:['🟥','🟧','🟨','🟩','🟦'],opts:[{t:'🟨',ok:1},{t:'🟥'},{t:'🟩'}],why:'Soldan sayınca üçüncü kutu sarıdır.'},
+  {instr:'Zor! 4 ile 6 arasındaki sayı hangisi?',opts:[{t:'5',ok:1},{t:'3'},{t:'7'}],why:'4’ten sonra 5, sonra 6 gelir.'},
+  {instr:'Zor! 10’dan sonra hangi sayı gelir?',opts:[{t:'11',ok:1},{t:'9'},{t:'20'}],why:'10’dan sonra 11 gelir.'},
+  {instr:'Zor! Beşer sayalım: 5, 10, 15, ?',seq:1,prompt:['5','10','15','?'],opts:[{t:'20',ok:1},{t:'16'},{t:'25'}],why:'Beşer beşer: 15 artı 5, 20.'},
+  {instr:'Zor! 2 balonun var, 3 tane daha aldın. Kaç oldu?',prompt:['🎈🎈','➕','🎈🎈🎈'],opts:[{t:'5',ok:1},{t:'4'},{t:'6'}],why:'2 ile 3’ü toplayınca 5 eder.'},
+  {instr:'Zor! En büyük sayı hangisi?',opts:[{t:'8',ok:1},{t:'3'},{t:'6'}],why:'8, diğerlerinden büyüktür.'},
+ ],
+ toplama:[
+  {instr:'Zor! Boşluğa kaç gelmeli?',seq:1,prompt:['3','➕','?','🟰','5'],opts:[{t:'2',ok:1},{t:'1'},{t:'3'}],why:'3’e 2 eklersek 5 olur.'},
+  {instr:'Zor! Boşluğa kaç gelmeli?',seq:1,prompt:['4','➕','?','🟰','6'],opts:[{t:'2',ok:1},{t:'3'},{t:'1'}],why:'4’e 2 eklersek 6 olur.'},
+  {instr:'Zor! Üçünü topla.',seq:1,prompt:['2','➕','2','➕','1'],opts:[{t:'5',ok:1},{t:'4'},{t:'6'}],why:'2 artı 2, 4; 4 artı 1, 5 eder.'},
+  {instr:'Zor! Kaç eder?',seq:1,prompt:['6','➕','3'],opts:[{t:'9',ok:1},{t:'8'},{t:'10'}],why:'6’ya 3 eklersek 9.'},
+  {instr:'Zor! Kaç eder?',seq:1,prompt:['10','➖','5'],opts:[{t:'5',ok:1},{t:'4'},{t:'6'}],why:'10’dan 5 çıkınca 5 kalır.'},
+  {instr:'Zor! Kaç eder?',seq:1,prompt:['7','➕','2'],opts:[{t:'9',ok:1},{t:'8'},{t:'10'}],why:'7’ye 2 eklersek 9.'},
+ ],
+ gorsel:[
+  {instr:'Zor! Bu ok saat yönünde çeyrek dönerse hangisi olur?',prompt:['⬆️'],opts:[{t:'➡️',ok:1},{t:'⬅️'},{t:'⬇️'}],why:'Yukarı bakan ok sağa döner.'},
+  {instr:'Zor! Bu ok ters çevrilirse hangisi olur?',prompt:['⬆️'],opts:[{t:'⬇️',ok:1},{t:'➡️'},{t:'⬅️'}],why:'Yukarının tersi aşağıdır.'},
+  {instr:'Zor! Aynadaki hali hangisi? (sağ-sol ters)',prompt:['➡️'],opts:[{t:'⬅️',ok:1},{t:'⬆️'},{t:'➡️'}],why:'Aynada sağ taraf sola döner.'},
+  {instr:'Zor! Örüntüyü tamamla. Eksik olan hangisi?',prompt:['🔵','🔴','🔴','?'],opts:[{t:'🔵',ok:1},{t:'🔴'},{t:'🟡'}],why:'Her satırda bir mavi bir kırmızı olmalı; eksik olan mavi.'},
+  {instr:'Zor! Kaç tane üçgen gizli?',prompt:['🔺','🔵','🔺','🔺','🔵','🔺'],opts:[{t:'4',ok:1},{t:'3'},{t:'5'}],why:'Dört üçgen var.'},
+ ],
+ dikkat:[
+  {instr:'Zor! Kaç tane yıldız var? (hızlı say)',prompt:['⭐','🌙','⭐','☁️','⭐','🌙','⭐'],opts:[{t:'4',ok:1},{t:'3'},{t:'5'}],why:'Dört yıldız var.'},
+  {instr:'Zor! Hem kırmızı hem yuvarlak olanı bul.',prompt:['🔴','🟥','🔵','🔴'],opts:[{t:'🔴',ok:1},{t:'🟥'},{t:'🔵'}],why:'🔴 hem kırmızı hem yuvarlaktır; 🟥 bir karedir.'},
+  {instr:'Zor! En çok hangi meyveden var?',prompt:['🍎','🍌','🍎','🍌','🍎','🍇'],opts:[{t:'🍎',ok:1},{t:'🍌'},{t:'🍇'}],why:'Üç elma var; en çok elma.'},
+  {instr:'Zor! Kaç çeşit farklı hayvan var?',prompt:['🐶','🐱','🐶','🐭','🐱'],opts:[{t:'3',ok:1},{t:'2'},{t:'5'}],why:'Köpek, kedi, fare: üç çeşit hayvan var.'},
+  {instr:'Zor! Çiçeklerin arasındaki arıyı bul!',prompt:['🌼','🌼','🐝','🌼'],opts:[{t:'🌼'},{t:'🐝',ok:1},{t:'🌼'}],why:'Çiçeklerin arasında bir arı saklanmış.'},
+ ],
+ mantik:[
+  {instr:'Zor! Az kelimesinin zıttı nedir?',opts:[{t:'Çok',ok:1},{t:'Küçük'},{t:'Sıcak'}],why:'Azın zıttı çoktur.'},
+  {instr:'Zor! Kaplumbağa yavaştır. Hangi hayvan çok hızlıdır?',opts:[{t:'🐆',ok:1},{t:'🐌'},{t:'🐢'}],why:'Çita çok hızlı koşar.'},
+  {instr:'Zor! Ateş sıcaksa, buz nasıldır?',opts:[{t:'Soğuk',ok:1},{t:'Sıcak'},{t:'Yumuşak'}],why:'Buz soğuktur; ateşin zıttıdır.'},
+  {instr:'Zor! Kedinin yavrusu hangisidir?',opts:[{t:'🐱 yavru kedi',ok:1},{t:'🐶 köpek'},{t:'🐣 civciv'}],why:'Kedinin yavrusu yine bir kedidir.'},
+  {instr:'Zor! Gündüz uyuyup gece avlanan hayvan hangisi?',opts:[{t:'🦉',ok:1},{t:'🐓'},{t:'🐝'}],why:'Baykuş gece avlanır.'},
+  {instr:'Zor! 2, 4, 6, 8... bu sayılara ne denir?',opts:[{t:'İkişer artan',ok:1},{t:'Birer artan'},{t:'Azalan'}],why:'Her adımda ikişer artıyor.'},
+ ],
+ sozcuk:[
+  {instr:'Zor! KA-RIN-CA kaç hecelidir?',prompt:['🐜 KA-RIN-CA'],opts:[{t:'3',ok:1},{t:'2'},{t:'4'}],why:'Ka-rın-ca: üç hece.'},
+  {instr:'Zor! DON-DUR-MA kaç hecelidir?',prompt:['🍦 DON-DUR-MA'],opts:[{t:'3',ok:1},{t:'4'},{t:'2'}],why:'Don-dur-ma: üç hece.'},
+  {instr:'Zor! Hangisi "masa" ile uyaklıdır (benzer biter)?',opts:[{t:'kasa',ok:1},{t:'kuş'},{t:'top'}],why:'Masa ve kasa benzer sesle biter.'},
+  {instr:'Zor! Hangisi "balık" ile aynı sesle başlar?',opts:[{t:'bal',ok:1},{t:'elma'},{t:'kedi'}],why:'Balık ve bal, B sesiyle başlar.'},
+  {instr:'Zor! "Güzel" ile yakın anlamlı hangisi?',opts:[{t:'Hoş',ok:1},{t:'Çirkin'},{t:'Büyük'}],why:'Güzel ve hoş benzer anlamdadır.'},
+  {instr:'Zor! "Mutlu" kelimesinin zıttı nedir?',opts:[{t:'Üzgün',ok:1},{t:'Hızlı'},{t:'Sıcak'}],why:'Mutlunun zıttı üzgündür.'},
+ ],
+ sekil:[
+  {instr:'Zor! Üçgenin kaç kenarı vardır?',prompt:['🔺'],opts:[{t:'3',ok:1},{t:'4'},{t:'2'}],why:'Üçgenin üç kenarı vardır.'},
+  {instr:'Zor! Karenin kaç kenarı vardır?',prompt:['⬛'],opts:[{t:'4',ok:1},{t:'3'},{t:'5'}],why:'Karenin dört kenarı vardır.'},
+  {instr:'Zor! Ortadaki şekil hangisidir?',prompt:['🔺','⚫','⬛'],opts:[{t:'⚫',ok:1},{t:'🔺'},{t:'⬛'}],why:'Ortadaki şekil yuvarlaktır.'},
+  {instr:'Zor! Soldan 2. şekil hangisidir?',prompt:['⭐','❤️','🔷'],opts:[{t:'❤️',ok:1},{t:'⭐'},{t:'🔷'}],why:'Soldan ikinci şekil kalptir.'},
+  {instr:'Zor! Hangisi yuvarlak bir cisimdir?',opts:[{t:'🏀',ok:1},{t:'📦'},{t:'📕'}],why:'Basketbol topu yuvarlaktır; diğerleri köşelidir.'},
+  {instr:'Zor! Hangisi kutu (küp) gibi köşelidir?',opts:[{t:'📦',ok:1},{t:'⚽'},{t:'🍊'}],why:'Kutu köşeli bir küptür.'},
+ ],
+};
+MODULES.forEach(m=>{ if(EXTRA[m.id]) m.qs=m.qs.concat(EXTRA[m.id]); });
+
+/* güvenlik: aynı soru iki kez olmasın */
+MODULES.forEach(m=>{ const seen=new Set(); m.qs=m.qs.filter(q=>{ const k=q.instr+'|'+(q.prompt||[]).join('')+'|'+q.opts.map(o=>o.t).join(','); if(seen.has(k))return false; seen.add(k); return true; }); });
+const TOTAL = MODULES.reduce((a,m)=>a+m.qs.length,0);
+
+/* ===== State ===== */
+let state={stars:0,best:{}};
+try{const s=localStorage.getItem('minikdahi2'); if(s) state=JSON.parse(s);}catch(e){}
+function save(){try{localStorage.setItem('minikdahi2',JSON.stringify(state));}catch(e){}}
+let soundOn=true, cur=null, answered=false, correctBtn=null;
+
+/* ===== Speech ===== */
+let voices=[]; function loadVoices(){try{voices=speechSynthesis.getVoices()||[];}catch(e){}}
+loadVoices(); try{speechSynthesis.onvoiceschanged=loadVoices;}catch(e){}
+function clean(t){return (t||'').replace(/[^0-9A-Za-zğüşıöçĞÜŞİÖÇ\s\.\,\?\!]/g,' ');}
+function speak(t){ if(!soundOn||!t) return; try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(clean(t)); u.lang='tr-TR'; u.rate=.95; u.pitch=1.12; const v=voices.find(v=>/tr(-|_)?/i.test(v.lang))||voices.find(v=>/turk/i.test(v.name)); if(v)u.voice=v; speechSynthesis.speak(u); }catch(e){} }
+
+/* ===== Confetti ===== */
+const COLORS=['#ff7d7d','#ffc93c','#45d6a4','#9b8cff','#4aa8ff','#2fc7c7'];
+function confetti(n){const box=document.getElementById('confetti'); for(let i=0;i<n;i++){const d=document.createElement('div'); d.className='conf'; d.style.left=(10+Math.random()*80)+'%'; d.style.top=(8+Math.random()*28)+'%'; d.style.background=COLORS[i%COLORS.length]; d.style.transform='rotate('+(Math.random()*360)+'deg)'; d.style.animationDelay=(Math.random()*.2)+'s'; box.appendChild(d); setTimeout(()=>d.remove(),1300);}}
+
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); document.getElementById(id).classList.add('active'); window.scrollTo(0,0);}
+function refreshStars(){document.getElementById('starCount').textContent=state.stars;}
+
+function buildHome(){
+  document.getElementById('heroMascot').innerHTML=mascot(72);
+  document.getElementById('credit').textContent='BİLSEM 1. sınıf genel yetenek tarzı '+TOTAL+' özgün soru · çözümlü · reklamsız · internetsiz çalışır';
+  document.getElementById('qtotal').textContent=TOTAL;
+  const path=document.getElementById('path'); path.innerHTML='';
+  MODULES.forEach((m,i)=>{
+    const best=state.best[m.id]||0;
+    const stop=document.createElement('div'); stop.className='stop';
+    const st=[0,1,2].map(k=>`<span class="${k<best?'on':'off'}">⭐</span>`).join('');
+    stop.innerHTML=`<div class="bubble" style="background:${m.color}">${m.emoji}${best>0?'<div class="badge-done">✓</div>':''}</div>
+      <div class="meta"><div class="mt">${i+1}. ${m.title}</div><div class="ms">${m.sub} · ${m.qs.length} soru</div><div class="stars">${st}</div></div>`;
+    stop.onclick=()=>startModule(i);
+    path.appendChild(stop);
+  });
+  refreshStars();
+}
+
+const R=a=>a[Math.floor(Math.random()*a.length)];
+function shuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function numOpts(n){let b=n-1,c=n+1;if(b<1)b=n+2;return shuf([{t:String(n),ok:1},{t:String(b)},{t:String(c)}]);}
+const GENERATORS={
+ oruntu:()=>{const p=['🔵','🔴','🟡','🟢','🍎','🍌','⭐','🌙','🐶','🐱','🔺','🔶','🚗','🚲','🌸','🐝'];let a=R(p),b=R(p);while(b===a)b=R(p);let c=R(p);while(c===a||c===b)c=R(p);return{instr:'Sırada hangisi gelmeli?',seq:1,prompt:[a,b,a,b,a,'?'],opts:shuf([{t:b,ok:1},{t:a},{t:c}]),why:'İki şekil sırayla tekrar ediyor.'};},
+ farkli:()=>{const C=[['🍎','🍊','🍇','🍓','🍌','🍐'],['🐶','🐱','🐰','🐭','🐴','🐮'],['🚗','🚙','🚌','🚐','🚕'],['🔴','🔵','🟡','🟢'],['⚽','🏀','🏐','🎾']];const A=R(C);let B=R(C);while(B===A)B=R(C);const s=R(A),o=R(B);return{instr:'Hangisi farklı? Ona dokun.',opts:shuf([{t:s},{t:s},{t:s},{t:o,ok:1}]),why:'Üçü aynı, biri farklı gruptan.'};},
+ grup:()=>{const C={meyve:['🍎','🍊','🍇','🍓','🍌','🍐','🍍'],hayvan:['🐶','🐱','🐰','🐴','🐮','🐑'],taşıt:['🚗','🚌','🚲','✈️','🚂','🚁'],sebze:['🥕','🥦','🌽','🍅','🥔'],deniz:['🐟','🐙','🦀','🐬','🐠']};const ks=Object.keys(C),n=R(ks),mem=shuf(C[n]),pr=mem.slice(0,3),cor=mem[3],os=ks.filter(x=>x!==n);let d1=R(C[R(os)]),d2=R(C[R(os)]);while(d2===d1)d2=R(C[R(os)]);return{instr:'Bunlar '+n+'. Hangisi de '+n+'?',prompt:pr,opts:shuf([{t:cor,ok:1},{t:d1},{t:d2}]),why:cor+' de bu gruba girer.'};},
+ sayi:()=>{const p=['🍎','⭐','🐸','🚗','🎈','🐥','🐱','🦆','🍪','🌸'],e=R(p),n=2+Math.floor(Math.random()*7),a=[];for(let i=0;i<n;i++)a.push(e);return{instr:'Kaç tane var?',prompt:a,opts:numOpts(n),why:n+' tane var.'};},
+ toplama:()=>{if(Math.random()<.5){const a=1+Math.floor(Math.random()*5),b=1+Math.floor(Math.random()*5),s=a+b;return{instr:'Kaç eder?',seq:1,prompt:[String(a),'➕',String(b)],opts:numOpts(s),why:a+' artı '+b+', '+s+' eder.'};}const a=2+Math.floor(Math.random()*7),b=1+Math.floor(Math.random()*(a-1)),s=a-b;return{instr:'Kaç eder?',seq:1,prompt:[String(a),'➖',String(b)],opts:numOpts(s),why:a+' eksi '+b+', '+s+' eder.'};},
+ gorsel:()=>{const d=[['⬆️','yukarı'],['⬇️','aşağı'],['⬅️','sola'],['➡️','sağa']],t=R(d),os=shuf(d.filter(x=>x[0]!==t[0])).slice(0,2);return{instr:'Yukarıdakiyle aynı yöne bakan hangisi?',prompt:[t[0]],opts:shuf([{t:t[0],ok:1},{t:os[0][0]},{t:os[1][0]}]),why:'İkisi de '+t[1]+' bakıyor.'};},
+ dikkat:()=>{const p=['⭐','🍎','🐝','🔴','🐟','🎈','🍓','🐱'];let tg=R(p),ds=R(p);while(ds===tg)ds=R(p);const k=2+Math.floor(Math.random()*3),a=[];for(let i=0;i<k;i++)a.push(tg);const ex=1+Math.floor(Math.random()*3);for(let i=0;i<ex;i++)a.push(ds);return{instr:'Kaç tane '+tg+' var?',prompt:shuf(a),opts:numOpts(k),why:k+' tane '+tg+' var.'};},
+ mantik:()=>{const P=[['Büyük','Küçük'],['Sıcak','Soğuk'],['Hızlı','Yavaş'],['Uzun','Kısa'],['Açık','Kapalı'],['Mutlu','Üzgün'],['Gece','Gündüz'],['Aç','Tok'],['Az','Çok'],['Yukarı','Aşağı'],['İleri','Geri'],['Yeni','Eski']],p=R(P),f=Math.random()<.5,w=f?p[1]:p[0],an=f?p[0]:p[1],d=R(P.filter(x=>x!==p));return{instr:w+' kelimesinin zıttı nedir?',opts:shuf([{t:an,ok:1},{t:d[0]},{t:d[1]}]),why:w+' kelimesinin zıttı '+an+'.'};},
+ sozcuk:()=>{const W=[['ELMA',2,'🍎'],['ARABA',3,'🚗'],['TOP',1,'⚽'],['KEDİ',2,'🐱'],['KELEBEK',3,'🦋'],['BALIK',2,'🐟'],['KARINCA',3,'🐜'],['MUZ',1,'🍌'],['KALEM',2,'✏️'],['DONDURMA',3,'🍦'],['EV',1,'🏠'],['OKUL',2,'🏫'],['ÇİÇEK',2,'🌸'],['KAPLUMBAĞA',4,'🐢']],w=R(W);return{instr:w[0]+' kelimesi kaç hecelidir?',prompt:[w[2]+' '+w[0]],opts:numOpts(w[1]),why:w[0]+' kelimesi '+w[1]+' hecelidir.'};},
+ sekil:()=>{const S=[['üçgen','🔺'],['kare','⬛'],['daire','⚫'],['yıldız','⭐'],['kalp','❤️']],t=R(S),os=shuf(S.filter(x=>x[0]!==t[0])).slice(0,2);return{instr:'Hangisi '+t[0]+'?',opts:shuf([{t:t[1],ok:1},{t:os[0][1]},{t:os[1][1]}]),why:t[1]+' bir '+t[0]+'dir.'};},
+};
+let ctx=null;
+function startModule(mi){ cur={mi,qi:0,correctFirst:0}; show('lesson'); nextMain(); }
+function nextMain(){ const m=MODULES[cur.mi]; if(cur.qi>=m.qs.length){ finishModule(); return; } const q=m.qs[cur.qi]; drawQuestion(q,{counter:'Soru '+(cur.qi+1)+' / '+m.qs.length,emoji:m.emoji,title:m.title,main:true,moduleId:m.id,progress:cur.qi/m.qs.length*100,onContinue:()=>{cur.qi++;nextMain();}}); }
+function drawQuestion(q,o){
+  ctx={q,o,firstTry:true,wrong:0,answered:false,correctBtn:null};
+  if(o.progress!=null) document.getElementById('prog').style.width=o.progress+'%';
+  document.getElementById('qnum').textContent=o.counter;
+  document.getElementById('qemoji').textContent=o.emoji||'';
+  document.getElementById('qmod').textContent=o.title||'';
+  document.getElementById('qinstr').textContent=q.instr;
+  const pr=document.getElementById('qprompt'); pr.innerHTML='';
+  if(q.prompt){ const inner=q.prompt.map(t=> t==='?'?'<span class="q">❓</span>' : (t==='➕'||t==='➖'||t==='→')?`<span class="op">${t}</span>` : `<span>${t}</span>`).join(''); pr.innerHTML=q.seq?`<span class="seqbox">${inner}</span>`:inner; pr.style.display='flex'; }
+  else pr.style.display='none';
+  const opts=document.getElementById('qopts'); opts.innerHTML='';
+  shuf(q.opts).forEach(op=>{ const b=document.createElement('button'); b.className='opt';
+    if(/^[0-9]+$/.test(op.t)) b.innerHTML=`<span style="font-size:40px">${op.t}</span>`;
+    else if(/[A-Za-zğüşıöçĞÜŞİÖÇ]/.test(op.t)){ b.classList.add('txt'); b.textContent=op.t; }
+    else b.textContent=op.t;
+    if(op.ok) ctx.correctBtn=b;
+    b.onclick=()=>answer(b,op);
+    opts.appendChild(b);
+  });
+  document.getElementById('qfeed').textContent=''; document.getElementById('qfeed').className='feed';
+  document.getElementById('qwhy').style.display='none';
+  document.getElementById('contBtn').style.display='none';
+  document.getElementById('similarBtn').style.display='none';
+  setTimeout(()=>speak(q.instr),250);
+}
+const OK=['Aferin! 🎉','Harika! 🌟','Süpersin! 👏','Çok iyi! 💪','Bravo! 🎊'];
+const NO=['Tekrar dene 😊','Bir daha bak!','Az kaldı, dene!'];
+function finishQ(good){
+  ctx.answered=true;
+  document.querySelectorAll('.opt').forEach(x=>x.onclick=null);
+  if(ctx.correctBtn) ctx.correctBtn.classList.add('correct');
+  const f=document.getElementById('qfeed');
+  if(good){ const msg=OK[Math.floor(Math.random()*OK.length)]; f.textContent=msg; f.className='feed ok'; }
+  else{ f.textContent='Çözüm 👇'; f.className='feed no'; }
+  document.getElementById('qwhy').innerHTML='<b>💡 Neden?</b> '+ctx.q.why; document.getElementById('qwhy').style.display='block';
+  const cb=document.getElementById('contBtn'); cb.style.display='inline-block'; cb.onclick=ctx.o.onContinue;
+  speak((good?'Aferin. ':'')+ctx.q.why);
+  if(good) confetti(16);
+  if(ctx.o.main && !ctx.firstTry){ const sb=document.getElementById('similarBtn'); sb.style.display='inline-block'; sb.onclick=()=>startPractice(ctx.o.moduleId, ctx.o.onContinue); }
+}
+function answer(btn,op){
+  if(ctx.answered) return;
+  if(op.ok){ btn.classList.add('correct'); document.querySelectorAll('.opt').forEach(x=>{if(x!==btn)x.classList.add('dim');}); if(ctx.o.main&&ctx.firstTry) cur.correctFirst++; finishQ(true); }
+  else{ ctx.firstTry=false; ctx.wrong++; btn.classList.add('wrong'); btn.classList.add('dim'); btn.onclick=null;
+    if(ctx.wrong>=2){ finishQ(false); }
+    else{ const f=document.getElementById('qfeed'); const msg=NO[Math.floor(Math.random()*NO.length)]; f.textContent=msg; f.className='feed no'; speak(msg); } }
+}
+function startPractice(moduleId, after){
+  const N=3+Math.floor(Math.random()*3); let i=0;
+  const gen=GENERATORS[moduleId];
+  let bank=null; if(!gen){ const m=MODULES.find(x=>x.id===moduleId); bank=m?shuf(m.qs):[]; }
+  function step(){ if(i>=N){ after(); return; } i++; const q=gen?gen():(bank[(i-1)%bank.length]); drawQuestion(q,{counter:'Benzer alıştırma '+i+' / '+N,emoji:'✏️',title:'Benzer sorular',main:false,progress:(i-1)/N*100,onContinue:step}); }
+  step();
+}
+
+function finishModule(){
+  const m=MODULES[cur.mi]; const ratio=cur.correctFirst/m.qs.length;
+  const stars=ratio>=.9?3:ratio>=.6?2:1; const prev=state.best[m.id]||0;
+  if(stars>prev){ state.stars+=(stars-prev); state.best[m.id]=stars; save(); }
+  refreshStars();
+  showMola(()=>showDone(m,stars));
+}
+const MOLA=[{t:'Mola zamanı! 🎉',p:'Baykuş Bilge seninle gurur duyuyor! Kısa bir nefes al, sonra devam.'},{t:'Harikasın! 🌈',p:'Biraz esne, gülümse… ve hemen oyuna geri dönelim!'},{t:'Süper iş! ⭐',p:'Ellerini çırp bakalım! Bir sonraki oyun seni bekliyor.'}];
+let molaThen=null;
+function showMola(then){ molaThen=then; const m=MOLA[Math.floor(Math.random()*MOLA.length)]; document.getElementById('molaTitle').textContent=m.t; document.getElementById('molaText').textContent=m.p; let bal=''; const e=['🎈','🎉','⭐','🎈','🎊','🎈']; for(let i=0;i<6;i++) bal+=`<span class="bal" style="left:${8+i*15}%; animation-delay:${i*.4}s">${e[i]}</span>`; document.getElementById('molaStage').innerHTML=`<div class="floaty">${mascot(120)}</div>${bal}`; show('mola'); confetti(24); speak(m.t); }
+document.getElementById('molaBtn').onclick=()=>{ if(molaThen) molaThen(); };
+function showDone(m,stars){ document.getElementById('doneMascot').innerHTML=mascot(84); document.getElementById('doneTitle').textContent=m.title+' bitti! 🏅'; document.getElementById('doneStars').innerHTML=[0,1,2].map(k=>`<span style="${k<stars?'':'filter:grayscale(1);opacity:.3'}">⭐</span>`).join(''); const txt=stars===3?'Tam puan! Muhteşemsin! 🌟':stars===2?'Çok güzel! Birazdan 3 yıldız da senin olur.':'Tebrikler! Tekrar oynayıp daha çok yıldız kazanabilirsin.'; document.getElementById('doneText').textContent=txt; show('done'); confetti(30); speak(txt); }
+document.getElementById('doneBtn').onclick=()=>{ buildHome(); show('home'); };
+
+document.getElementById('lessonBack').onclick=()=>{ buildHome(); show('home'); };
+document.getElementById('listenBtn').onclick=()=>{ if(ctx&&ctx.q) speak(ctx.q.instr); };
+document.getElementById('soundBtn').onclick=function(){ soundOn=!soundOn; this.textContent=soundOn?'🔊':'🔇'; if(!soundOn){try{speechSynthesis.cancel();}catch(e){}} };
+document.getElementById('infoBtn').onclick=()=>document.getElementById('infoModal').classList.add('open');
+document.getElementById('infoClose').onclick=()=>document.getElementById('infoModal').classList.remove('open');
+document.getElementById('infoModal').onclick=function(e){ if(e.target===this) this.classList.remove('open'); };
+
+buildHome();
+document.body.addEventListener('pointerdown', function once(){ loadVoices(); document.body.removeEventListener('pointerdown',once); }, {once:true});
+</script>
+</body>
+</html>
