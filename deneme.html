@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Minik Dâhi Deneme Sınavı</title>
+<meta name="claude:search" content="1. sınıf düzeyinde, BİLSEM tarzı süreli bir zeka deneme sınavı. Örüntü, matris, görsel hafıza, mantık ve dikkat soruları çözülür; sonunda alan alan puan ve yanlışlar gösterilir.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;background:#fff8ec;color:#24304a}
+main{max-width:560px;margin:auto;padding:16px}
+button{font:inherit;border:2px solid #d9cdb4;background:#fff;color:inherit;border-radius:14px;padding:12px;cursor:pointer}
+.ana{background:#ff8a3d;border-color:#ff8a3d;color:#fff;font-weight:700;width:100%;font-size:1.15rem;margin-top:12px}
+.kart{background:#fff;border-radius:18px;padding:16px;margin-top:12px}
+.ust{display:flex;justify-content:space-between;font-weight:700}
+.izgara{display:grid;gap:8px;justify-content:center;margin:12px 0}
+.hucre{background:#f4efe3;border-radius:10px;display:flex;align-items:center;justify-content:center;aspect-ratio:1;font-size:2rem;font-weight:700}
+.sec{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.sec button{min-height:76px;font-size:1.5rem}
+.sec button.secili{border-color:#2f6fed;background:#e6eeff}
+svg{width:48px;height:48px;max-width:100%}
+.kucuk{color:#6b7280;font-size:.9rem}
+</style>
+</head>
+<body>
+<main id="ekran"></main>
+<script>
+const ekran=document.getElementById('ekran'),SURE=50*60;
+const SEKIL={daire:'<circle cx="24" cy="24" r="19"/>',kare:'<rect x="6" y="6" width="36" height="36"/>',ucgen:'<path d="M24 4L45 43H3Z"/>',yildiz:'<path d="M24 3l6 14 15 1-12 10 4 16-13-9-13 9 4-16L3 18l15-1z"/>',elmas:'<path d="M24 3L42 24 24 45 6 24Z"/>'};
+const SAD={daire:'daire',kare:'kare',ucgen:'üçgen',yildiz:'yıldız',elmas:'elmas'};
+const RENK={'kırmızı':'#e5484d','mavi':'#2f6fed','yeşil':'#2e9e5b','sarı':'#f2b705','mor':'#8e4ec6'};
+const ALAN=['Matris','Örüntü','Desen tamamlama','Benzeşim','Küp sayma','Küp döndürme','Küpe üstten bakış','Şifreleme','Ayna görüntüsü','Gölge','Denge (eşitlik)','Farklı olan','Görsel hafıza'],N=50;
+let durum=null,sorular=[],sayac=null,hafizaGorulen={};
+
+function rastgele(t){return()=>{t=t+0x6D2B79F5|0;let x=Math.imul(t^t>>>15,1|t);x^=x+Math.imul(x^x>>>7,61|x);return((x^x>>>14)>>>0)/4294967296}}
+let R=Math.random;
+const sayi=(a,b)=>a+Math.floor(R()*(b-a+1));
+const karistir=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=sayi(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const sec=(a,n)=>karistir(a).slice(0,n);
+const sekil=(s,r,n=1)=>`<span role="img" aria-label="${n>1?n+' ':''}${r} ${SAD[s]}">${`<svg viewBox="0 0 48 48" fill="${RENK[r]}" style="width:${n>1?26:48}px;height:${n>1?26:48}px">${SEKIL[s]}</svg>`.repeat(n)}</span>`;
+const izgara=(h,k)=>`<div class="izgara" style="grid-template-columns:repeat(${k},minmax(0,64px))">${h.map(x=>`<div class="hucre">${x}</div>`).join('')}</div>`;
+function secenekler(dogru,digerleri){
+  const u=[...new Set(digerleri)].filter(x=>x!==dogru);
+  const s=karistir([dogru,...sec(u,3)]);return{s,d:s.indexOf(dogru)};
+}
+
+function oruntu(z){
+  const S=sec(Object.keys(SEKIL),3),C=sec(Object.keys(RENK),z<2?2:3);
+  const ns=z<1?2:3,nc=z<2?2:(z<3?3:4);
+  const CC=sec(Object.keys(RENK),nc);
+  const oge=i=>sekil(S[i%ns],CC[i%nc]);
+  const uz=7,dizi=[...Array(uz)].map((_,i)=>oge(i));dizi.push('?');
+  const tum=S.flatMap(s=>CC.map(c=>sekil(s,c)));
+  return{m:'Sırada hangisi gelmeli?',g:izgara(dizi,4),...secenekler(oge(uz),tum)};
+}
+function matris(z){
+  const S=sec(Object.keys(SEKIL),3),C=sec(Object.keys(RENK),3);
+  const h=(r,c)=>sekil(S[(r+c)%3],C[(r+2*c)%3],z<2?1:(z<3?r+1:(c+2*r)%3+1));
+  const er=z<1?2:sayi(0,2),ec=z<1?2:sayi(0,2);
+  const hucre=[];for(let r=0;r<3;r++)for(let c=0;c<3;c++)hucre.push(r===er&&c===ec?'?':h(r,c));
+  const tum=S.flatMap(s=>C.flatMap(c=>(z<2?[1]:[1,2,3]).map(n=>sekil(s,c,n))));
+  return{m:'Soru işaretinin yerine hangisi gelmeli?',g:izgara(hucre,3),...secenekler(h(er,ec),tum)};
+}
+function hafiza(z){
+  const havuz=['🐶','🐱','🦊','🐸','🐵','🦁','🐼','🐰','🐯','🐮','🐷','🐙','🦋','🐝','🐢'];
+  const n=4+z,a=sec(havuz,n),k=n>6?4:3,i=sayi(0,n-1);
+  const bos=a.map((_,j)=>j===i?'?':'');
+  return{m:'Soru işaretli kutuda hangi hayvan vardı?',g:izgara(bos,k),once:izgara(a,k),sure:5+z,...secenekler(a[i],[...a,...havuz.slice(0,3)])};
+}
+const svg=(w,h,ic,ad,gen)=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${ad}" style="width:${gen}px;height:auto;max-width:100%">${ic}</svg>`;
+const sayilar=n=>secenekler(String(n),[n-2,n-1,n+1,n+2,n+3].filter(x=>x>0).map(String));
+function desen(z){
+  const C=sec(Object.keys(RENK),3),a=sayi(1,2),b=sayi(1,2),n=6,r0=sayi(1,3),c0=sayi(1,3);
+  const renk=(r,c)=>(a*r+b*c)%3;
+  const ciz=(m,bos,gen)=>svg(m.length*20,m.length*20,m.map((s,r)=>s.map((v,c)=>bos&&r>=r0&&r<r0+2&&c>=c0&&c<c0+2?`<rect x="${c*20}" y="${r*20}" width="20" height="20" fill="#fff"/>`:`<rect x="${c*20}" y="${r*20}" width="20" height="20" fill="#f4efe3"/><circle cx="${c*20+10}" cy="${r*20+10}" r="8" fill="${RENK[C[v]]}"/>`).join('')).join(''),m.map(s=>s.map(v=>C[v]).join(' ')).join(', '),gen);
+  const tam=[...Array(n)].map((_,r)=>[...Array(n)].map((_,c)=>renk(r,c)));
+  const blok=(k=0)=>[0,1].map(r=>[0,1].map(c=>(renk(r0+r,c0+c)+k)%3));
+  const d=blok(),yan=[[d[0][1],d[0][0]],[d[1][1],d[1][0]]],tek=[[(d[0][0]+1)%3,d[0][1]],d[1]];
+  return{m:'Desenden kopan parça hangisi?',g:`<div style="text-align:center;margin:12px">${ciz(tam,true,240)}<div class="kucuk">Beyaz yer kopan parça</div></div>`,...secenekler(ciz(d,false,64),[blok(1),blok(2),yan,tek].map(m=>ciz(m,false,64)))};
+}
+function benzesim(z){
+  const S=sec(Object.keys(SEKIL),3),r=sec(Object.keys(RENK),1)[0],n=sayi(1,2);
+  const fig=(s,dolu,k,don)=>`<span role="img" aria-label="${k} ${dolu?'dolu':'boş'} ${SAD[s]}${don?' ters':''}">${`<svg viewBox="0 0 48 48" style="width:24px;height:24px;transform:rotate(${don?180:0}deg)" fill="${dolu?RENK[r]:'none'}" stroke="${RENK[r]}" stroke-width="3">${SEKIL[s]}</svg>`.repeat(k)}</span>`;
+  const artis=z>2?2:1,don=S[0]==='ucgen'&&S[1]==='ucgen';
+  const A=fig(S[0],true,n,don),B=fig(S[0],false,n+artis,don),C=fig(S[1],true,n,don),D=fig(S[1],false,n+artis,don);
+  return{m:'Birinci şekil ikinciye nasıl dönüştüyse, üçüncü de öyle dönüşmeli.',g:izgara([A,'➜',B],3)+izgara([C,'➜','?'],3),...secenekler(D,[fig(S[1],true,n+artis),fig(S[1],false,n),fig(S[0],false,n+artis),fig(S[2],false,n+artis)])};
+}
+function yapi(z){
+  const h=[];for(let x=0;x<3;x++){h[x]=[];for(let y=0;y<3;y++){const ust=Math.min(x?h[x-1][y]:(z>2?4:3),y?h[x][y-1]:(z>2?4:3));h[x][y]=x+y===0?sayi(2,ust):sayi(Math.max(0,ust-2),ust)}}
+  let ic='';const w=24;
+  for(let x=0;x<3;x++)for(let y=0;y<3;y++)for(let k=0;k<h[x][y];k++){
+    const X=100+(x-y)*w,Y=110+(x+y)*w/2-k*w,p=(f,l)=>`<polygon points="${l.map(q=>q.join(',')).join(' ')}" fill="${f}" stroke="#24304a" stroke-width="1.5"/>`;
+    ic+=p('#ffd9a8',[[X,Y-w/2],[X+w,Y],[X,Y+w/2],[X-w,Y]])+p('#f29b4b',[[X-w,Y],[X,Y+w/2],[X,Y+w*1.5],[X-w,Y+w]])+p('#c9732b',[[X+w,Y],[X,Y+w/2],[X,Y+w*1.5],[X+w,Y+w]]);
+  }
+  return{h:h.flat(),g:`<div style="text-align:center">${svg(200,200,ic,'küplerden yapı',240)}</div>`};
+}
+function kupSay(z){const y=yapi(z);return{m:'Bu yapıda kaç küp var? Arkada saklananları da say.',g:y.g,...sayilar(y.h.reduce((a,b)=>a+b))}}
+function kupUstten(z){const y=yapi(z);return{m:'Bu yapıya tam üstten bakınca kaç kare görünür?',g:y.g,...sayilar(y.h.filter(v=>v).length)}}
+function kupDon(z){
+  const C=sec(Object.keys(RENK),5),ust=C[4];
+  const kup=(a,b,gen)=>{const p=(r,pts)=>`<polygon points="${pts}" fill="${RENK[r]}" stroke="#24304a" stroke-width="2"/>`;return svg(64,72,p(ust,'32,4 60,20 32,36 4,20')+p(C[a],'4,20 32,36 32,68 4,52')+p(C[b],'60,20 32,36 32,68 60,52'),`sol ${C[a]}, sağ ${C[b]}`,gen)};
+  return{m:'Küp hep aynı yöne dönüyor. Dört yan yüzü farklı renkte. Sırada hangisi gelir?',g:izgara([kup(0,1,52),kup(1,2,52),kup(2,3,52),'?'],4),...secenekler(kup(3,0,56),[[0,3],[3,1],[2,3],[1,0]].map(([a,b])=>kup(a,b,56)))};
+}
+function sifre(z){
+  const S=sec(Object.keys(SEKIL),4),N=sec([1,2,3,4,5,6,7,8,9],4),R2=sec(Object.keys(RENK),4);
+  const dizi=l=>`<span>${l.map(i=>`<svg viewBox="0 0 48 48" role="img" aria-label="${SAD[S[i]]}" fill="${RENK[R2[i]]}" style="width:28px;height:28px">${SEKIL[S[i]]}</svg>`).join(' ')}</span>`;
+  const kod=l=>l.map(i=>N[i]).join(' ');
+  const o=[[0,1,2],[2,3,0]],soru=sec([0,1,2,3],z>2?4:3);
+  return{m:'Her şeklin gizli bir sayısı var. Şifreyi çöz.',g:[...o.map(l=>`<p style="text-align:center">${dizi(l)} = <b>${kod(l)}</b></p>`),`<p style="text-align:center">${dizi(soru)} = <b>?</b></p>`].join(''),...secenekler(kod(soru),[...Array(8)].map(()=>kod(karistir(soru))).concat(kod([...soru.slice(1),soru[0]]),kod([...soru].reverse()),kod([soru[1],soru[0],...soru.slice(2)])))};
+}
+const ayna=h=>h.map(([x,y])=>[3-x,y]),cevir=h=>h.map(([x,y])=>[3-y,x]);
+const anahtar=h=>{const mx=Math.min(...h.map(p=>p[0])),my=Math.min(...h.map(p=>p[1]));return h.map(([x,y])=>`${x-mx}${y-my}`).sort().join()};
+const donusler=h=>{const l=[h];for(let i=0;i<3;i++)l.push(cevir(l[i]));return l};
+function parca(n){
+  for(;;){
+    const h=[[sayi(0,3),sayi(0,3)]];
+    while(h.length<n){const [x,y]=h[sayi(0,h.length-1)],[dx,dy]=sec([[1,0],[-1,0],[0,1],[0,-1]],1)[0],a=x+dx,b=y+dy;if(a>=0&&a<4&&b>=0&&b<4&&!h.some(p=>p[0]===a&&p[1]===b))h.push([a,b])}
+    const hepsi=[...donusler(h),...donusler(ayna(h))].map(anahtar);
+    if(new Set(hepsi).size===8)return h;
+  }
+}
+const resim=(h,f,gen=68)=>svg(80,80,h.map(([x,y])=>`<rect x="${x*20}" y="${y*20}" width="20" height="20" fill="${f}" stroke="${f==='#111'?'#111':'#fff'}" stroke-width="1"/>`).join(''),'şekil '+h.map(([x,y])=>`${y+1}. satır ${x+1}. sütun`).sort().join(', '),gen);
+function yansima(z){
+  const h=parca(z>2?7:5),f=RENK[sec(Object.keys(RENK),1)[0]];
+  return{m:'Şeklin yanındaki aynada görüntüsü hangisi?',g:`<div style="display:flex;justify-content:center;align-items:center;gap:10px;margin:12px">${resim(h,f,96)}<div style="width:6px;height:110px;background:#9ec5ff" title="ayna"></div><b style="font-size:2rem">?</b></div>`,...secenekler(resim(ayna(h),f),[h,cevir(cevir(h)),cevir(cevir(ayna(h))),cevir(h)].map(k=>resim(k,f)))};
+}
+function golge(z){
+  const h=parca(z>2?7:6),f=RENK[sec(Object.keys(RENK),1)[0]];
+  return{m:'Bu şeklin gölgesi hangisi?',g:`<div style="text-align:center;margin:12px">${resim(h,f,110)}</div>`,...secenekler(resim(h,'#111'),[ayna(h),cevir(h),cevir(cevir(h)),cevir(ayna(h))].map(k=>resim(k,'#111')))};
+}
+function esitlik(z){
+  const S=sec(Object.keys(SEKIL),3),C=sec(Object.keys(RENK),3),k=sayi(2,3),m=sayi(2,3),a=z>2?2:1;
+  const f=(i,n)=>sekil(S[i],C[i],n),satir=(x,y)=>`<p style="text-align:center;font-size:1.6rem">${x} ⚖️ ${y}</p>`;
+  return{m:`Teraziler dengede. ${a} ${C[0]} ${SAD[S[0]]}, kaç ${C[2]} ${SAD[S[2]]} eder?`,g:satir(f(0,1),f(1,k))+satir(f(1,1),f(2,m))+satir(f(0,a),'<b>?</b>'),...sayilar(a*k*m)};
+}
+function farkli(z){
+  const h=parca(z>2?6:5),f=RENK[sec(Object.keys(RENK),1)[0]];
+  const d=sec(donusler(h),3).map(k=>resim(k,f)),o=resim(sec(donusler(ayna(h)),1)[0],f),s=karistir([...d,o]);
+  return{m:'Üçü aynı şeklin döndürülmüş hali. Farklı olan hangisi?',g:'',s,d:s.indexOf(o)};
+}
+function uret(tohum){
+  R=rastgele(tohum);const f=[matris,oruntu,desen,benzesim,kupSay,kupDon,kupUstten,sifre,yansima,golge,esitlik,farkli,hafiza],l=[];
+  for(const z of [2,2,3,3])for(const a of karistir(f.map((_,i)=>i)))l.push({...f[a](z),a,z});
+  return l.slice(0,N);
+}
+
+const kaydet=()=>{try{localStorage.setItem('denemeDevam3',JSON.stringify(durum))}catch(e){}};
+const gecmis=()=>{try{return JSON.parse(localStorage.getItem('denemeler'))||[]}catch(e){return[]}};
+function oku(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='tr-TR';u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+
+function giris(){
+  const g=gecmis();
+  ekran.innerHTML=`<div class="kart"><h1>Deneme Sınavı</h1><p>1. sınıf · 50 soru · 50 dakika</p><p class="kucuk">13 soru tipi: matris, örüntü, küp, şifre, ayna, gölge, denge ve daha fazlası. İkinci yarı daha zor. Sonuç en sonda görünür.</p><button class="ana" id="basla">Yeni denemeye başla</button></div>${g.length?`<div class="kart"><b>Önceki denemeler</b>${g.slice(-5).reverse().map(x=>`<div class="ust"><span>${x.t}</span><span>${x.p}/${x.n||20}</span></div>`).join('')}</div>`:''}`;
+  document.getElementById('basla').onclick=()=>basla({s:3,tohum:Math.floor(Math.random()*1e9),i:0,c:[],kalan:SURE,bitti:false,gorulen:[]});
+}
+function basla(d){
+  durum=d;sorular=uret(d.tohum);clearInterval(sayac);
+  if(d.bitti)return sonuc(false);
+  sayac=setInterval(()=>{durum.kalan--;const e=document.getElementById('saat');if(e)e.textContent=sure();kaydet();if(durum.kalan<=0)sonuc(true)},1000);
+  soru();
+}
+const sure=()=>`⏱ ${Math.floor(durum.kalan/60)}:${String(durum.kalan%60).padStart(2,'0')}`;
+function soru(){
+  const i=durum.i,q=sorular[i],goster=q.once&&!durum.gorulen.includes(i);
+  const bas=`<div class="ust"><span>Soru ${i+1}/${N} · ${ALAN[q.a]}</span><span id="saat">${sure()}</span></div>`;
+  if(goster){
+    ekran.innerHTML=bas+`<div class="kart"><p>Hayvanların yerlerini aklında tut.</p><button class="ana" id="ac">Göster (${q.sure} saniye)</button><div id="alan"></div></div>`;
+    document.getElementById('ac').onclick=e=>{e.target.remove();document.getElementById('alan').innerHTML=q.once;durum.gorulen.push(i);kaydet();setTimeout(()=>{if(durum.i===i&&!durum.bitti)soru()},q.sure*1000)};
+    return;
+  }
+  ekran.innerHTML=bas+`<div class="kart"><p><b>${q.m}</b></p><button id="oku">🔊 Soruyu oku</button>${q.g}<div class="sec">${q.s.map((s,j)=>`<button data-j="${j}" class="${durum.c[i]===j?'secili':''}">${s}</button>`).join('')}</div></div><button class="ana" id="ileri">${i<N-1?'Sonraki soru':'Sınavı bitir'}</button>`;
+  document.getElementById('oku').onclick=()=>oku(q.m);
+  ekran.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{durum.c[i]=+b.dataset.j;kaydet();soru()});
+  document.getElementById('ileri').onclick=()=>{if(i<N-1){durum.i++;kaydet();soru();scrollTo(0,0)}else sonuc(true)};
+}
+function sonuc(yeni){
+  clearInterval(sayac);durum.bitti=true;kaydet();
+  const dogru=sorular.map((q,i)=>durum.c[i]===q.d),p=dogru.filter(Boolean).length,T=sorular.length;
+  if(yeni){try{localStorage.setItem('denemeler',JSON.stringify([...gecmis(),{t:new Date().toLocaleDateString('tr-TR'),p,n:T}]))}catch(e){}}
+  ekran.innerHTML=`<div class="kart"><h1>${p} / ${T} doğru</h1>${ALAN.map((a,k)=>`<div class="ust"><span>${a}</span><span>${sorular.filter((q,i)=>q.a===k&&dogru[i]).length} / ${sorular.filter(q=>q.a===k).length}</span></div>`).join('')}<button class="ana" id="yeni">Ana sayfa</button></div>`+sorular.map((q,i)=>dogru[i]?'':`<div class="kart"><b>Soru ${i+1}: ${q.m}</b>${q.once?'<p class="kucuk">Gösterilen:</p>'+q.once:q.g}<div class="sec"><div>Cevabın<div class="hucre">${q.s[durum.c[i]]??'boş'}</div></div><div>Doğrusu<div class="hucre">${q.s[q.d]}</div></div></div><button class="ana" data-cal="${i}">Bunun gibi 12 soru çöz</button></div>`).join('');
+  ekran.querySelectorAll('[data-cal]').forEach(b=>b.onclick=()=>calis(sorular[b.dataset.cal]));
+  document.getElementById('yeni').onclick=()=>{durum=null;try{localStorage.removeItem('denemeDevam3')}catch(e){}giris()};
+  scrollTo(0,0);
+}
+function calis(ornek){
+  R=rastgele(Date.now()%1e9);
+  const f=[matris,oruntu,desen,benzesim,kupSay,kupDon,kupUstten,sifre,yansima,golge,esitlik,farkli,hafiza][ornek.a],N=12;let i=0,p=0,q;
+  const yaz=h=>{ekran.innerHTML=`<div class="ust"><span>Çalışma ${i+1}/${N} · ${ALAN[ornek.a]}</span><button id="don">Sonuca dön</button></div><div class="kart">${h}</div>`;document.getElementById('don').onclick=()=>{i=-1;sonuc(false)};scrollTo(0,0)};
+  const sor=()=>{
+    yaz(`<p><b>${q.m}</b></p><button id="oku">🔊 Soruyu oku</button>${q.g}<div class="sec">${q.s.map((s,j)=>`<button data-j="${j}">${s}</button>`).join('')}</div><div id="alt"></div>`);
+    document.getElementById('oku').onclick=()=>oku(q.m);
+    const b=[...ekran.querySelectorAll('[data-j]')];
+    b.forEach((x,j)=>x.onclick=()=>{
+      b.forEach(y=>y.disabled=true);const ok=j===q.d;if(ok)p++;
+      b[q.d].style.background='#d7f5df';if(!ok)x.style.background='#ffdcdc';
+      document.getElementById('alt').innerHTML=`<p><b>${ok?'Doğru! 🎉':'Yanlış. Doğrusu yeşil olan.'}</b></p><button class="ana" id="ileri">${i<N-1?'Sonraki':'Bitir'}</button>`;
+      document.getElementById('ileri').onclick=()=>{if(++i<N)yeni();else{ekran.innerHTML=`<div class="kart"><h1>${p} / ${N} doğru</h1><button class="ana" id="don">Sonuca dön</button></div>`;document.getElementById('don').onclick=()=>sonuc(false)}};
+    });
+  };
+  const yeni=()=>{
+    q=f(ornek.z);if(!q.once)return sor();
+    yaz(`<p>Hayvanların yerlerini aklında tut.</p><button class="ana" id="ac">Göster (${q.sure} saniye)</button><div id="alan"></div>`);
+    const n=i;document.getElementById('ac').onclick=e=>{e.target.remove();const alan=document.getElementById('alan');alan.innerHTML=q.once;setTimeout(()=>{if(i===n&&alan.isConnected)sor()},q.sure*1000)};
+  };
+  yeni();
+}
+function ac(d){
+  let k=d&&d.s===3?d:null;
+  if(!k){try{k=JSON.parse(localStorage.getItem('denemeDevam3'))}catch(e){}}
+  k?basla(k):giris();
+}
+window.claude?.hot?.snapshot(()=>durum);
+window.claude?.hot?.ready?window.claude.hot.ready(ac):ac(window.claude?.hot?.data);
+</script>
+</body>
+</html>
