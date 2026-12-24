@@ -150,7 +150,8 @@ function oku(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtteranc
 
 function giris(){
   const g=gecmis();
-  ekran.innerHTML=`<div class="kart"><h1>Deneme Sınavı</h1><p>1. sınıf · 50 soru · 50 dakika</p><p class="kucuk">13 soru tipi: matris, örüntü, küp, şifre, ayna, gölge, denge ve daha fazlası. İkinci yarı daha zor. Sonuç en sonda görünür.</p><button class="ana" id="basla">Yeni denemeye başla</button></div>${g.length?`<div class="kart"><b>Önceki denemeler</b>${g.slice(-5).reverse().map(x=>`<div class="ust"><span>${x.t}</span><span>${x.p}/${x.n||20}</span></div>`).join('')}</div>`:''}`;
+  ekran.innerHTML=`<div class="kart"><h1>Deneme Sınavı</h1><p>1. sınıf · 50 soru · 50 dakika</p><p class="kucuk">13 soru tipi: matris, örüntü, küp, şifre, ayna, gölge, denge ve daha fazlası. İkinci yarı daha zor. Sonuç en sonda görünür.</p><div class="sec">${[...Array(10)].map((_,k)=>`<button data-d="${k+1}">Deneme ${k+1}</button>`).join('')}</div><button class="ana" id="basla">Karışık yeni deneme</button></div>${g.length?`<div class="kart"><b>Önceki denemeler</b>${g.slice(-5).reverse().map(x=>`<div class="ust"><span>${x.t}${x.no?' · Deneme '+x.no:''}</span><span>${x.p}/${x.n||20}</span></div>`).join('')}</div>`:''}`;
+  ekran.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>basla({s:3,no:+b.dataset.d,tohum:20261222+ +b.dataset.d,i:0,c:[],kalan:SURE,bitti:false,gorulen:[]}));
   document.getElementById('basla').onclick=()=>basla({s:3,tohum:Math.floor(Math.random()*1e9),i:0,c:[],kalan:SURE,bitti:false,gorulen:[]});
 }
 function basla(d){
@@ -176,7 +177,7 @@ function soru(){
 function sonuc(yeni){
   clearInterval(sayac);durum.bitti=true;kaydet();
   const dogru=sorular.map((q,i)=>durum.c[i]===q.d),p=dogru.filter(Boolean).length,T=sorular.length;
-  if(yeni){try{localStorage.setItem('denemeler',JSON.stringify([...gecmis(),{t:new Date().toLocaleDateString('tr-TR'),p,n:T}]))}catch(e){}}
+  if(yeni){try{localStorage.setItem('denemeler',JSON.stringify([...gecmis(),{t:new Date().toLocaleDateString('tr-TR'),p,n:T,no:durum.no}]))}catch(e){}}
   ekran.innerHTML=`<div class="kart"><h1>${p} / ${T} doğru</h1>${ALAN.map((a,k)=>`<div class="ust"><span>${a}</span><span>${sorular.filter((q,i)=>q.a===k&&dogru[i]).length} / ${sorular.filter(q=>q.a===k).length}</span></div>`).join('')}<button class="ana" id="yeni">Ana sayfa</button></div>`+sorular.map((q,i)=>dogru[i]?'':`<div class="kart"><b>Soru ${i+1}: ${q.m}</b>${q.once?'<p class="kucuk">Gösterilen:</p>'+q.once:q.g}<div class="sec"><div>Cevabın<div class="hucre">${q.s[durum.c[i]]??'boş'}</div></div><div>Doğrusu<div class="hucre">${q.s[q.d]}</div></div></div><button class="ana" data-cal="${i}">Bunun gibi 12 soru çöz</button></div>`).join('');
   ekran.querySelectorAll('[data-cal]').forEach(b=>b.onclick=()=>calis(sorular[b.dataset.cal]));
   document.getElementById('yeni').onclick=()=>{durum=null;try{localStorage.removeItem('denemeDevam3')}catch(e){}giris()};
